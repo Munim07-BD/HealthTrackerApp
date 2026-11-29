@@ -1,0 +1,128 @@
+# Htrack26 Backend (FastAPI + SQLAlchemy + PostgreSQL)
+
+REST API for the Htrack26 health tracker.
+
+## Architecture
+
+The code is split into layers. A request flows top to bottom, and each layer only
+talks to the one below it:
+
+```
+HTTP request
+   │
+   ▼
+controllers/   Controller – FastAPI routes. Parse input, call a service, return a view. No logic.
+   │
+   ▼
+services/      Business rules (validation beyond types, ownership, workflows). HTTP-agnostic.
+   │
+   ▼
+repositories/  Data access. All SQLAlchemy queries live here.
+   │
+   ▼
+entities/      Entity – SQLAlchemy ORM classes = database tables.
+
+models/        Model – Pydantic request DTOs (input validation).
+views/         View  – Pydantic response shapes + JSON envelope helpers (output).
+```
+
+```
+backend/
+├── app/
+│   ├── main.py                  # App factory: CORS, error handler, routers, startup
+│   ├── core/
+│   │   ├── config.py            # Settings from env / .env (pydantic-settings)
+│   │   ├── security.py          # Password hashing, token helpers
+│   │   └── exceptions.py        # Domain errors -> HTTP status codes
+│   ├── db/
+│   │   ├── base.py              # DeclarativeBase, TimestampMixin, patient_fk()
+│   │   └── session.py           # Engine, session-per-request, create tables
+│   ├── entities/                # Patient, PatientSession, Consultation, Prescription,
+│   │                            # MedicalReport, DiagnosticResult
+│   ├── models/                  # Request bodies (PatientCreate, ConsultationCreate, ...)
+│   ├── repositories/
+│   │   ├── base.py              # Generic CRUD + pagination (written once)
+│   │   ├── patient_repository.py
+│   │   ├── session_repository.py
+│   │   └── record_repositories.py
+│   ├── services/                # auth, patient, consultation, prescription, report, diagnostic
+│   ├── views/                   # Response shapes + success()/paginated() helpers
+│   └── controllers/             # One router per resource + deps.py + router.py
+├── tests/                       # Run on SQLite – no Postgres needed
+├── uploads/                     # Uploaded medical reports (git-ignored)
+├── Dockerfile
+├── requirements.txt / requirements-dev.txt
+├── .env.example                 # Template – copy to .env
+└── .env                         # Your real settings (git-ignored)
+```
+
+### Principles applied
+- **DRY**: pagination, patient-scoped queries, "get or 404", the response envelope and
+  auth/ownership checks are each written once (`BaseRepository`, `PatientRecordService`,
+  `ensure_found`, `views/response.py`, `controllers/deps.py`).
+- **KISS**: synchronous SQLAlchemy, plain classes, no extra frameworks; tables are
+  created automatically on startup.
+- **Clean code**: services raise domain errors (`NotFoundError`, `ConflictError`, ...) and never
+  touch HTTP. One handler in `main.py` turns them into `{"detail": "..."}` responses.
+
+## Configuration (`.env`)
+
+```bash
+cp .env.example .env     # then set a strong POSTGRES_PASSWORD
+```
+
+All settings are read from `backend/.env` (or real environment variables, which take
+precedence). See `.env.example` for every option.
+
+## Run with Docker (recommended)
+
+From the project root:
+
+```bash
+docker compose up -d --build
+```
+
+This starts:
+- **db**: PostgreSQL 17. Data lives in the `pgdata` Docker volume.
+- **backend**: the API on http://localhost:8000 (docs at `/docs`).
+
+### Database connection security
+- Credentials come only from `.env`; nothing is hard-coded.
+- On first start, `docker/postgres/init-ssl.sh` generates a **unique TLS certificate** for the
+  database, turns SSL on (TLS 1.2+), and changes `pg_hba.conf` to `hostssl … scram-sha-256`.
+  **Unencrypted or password-less TCP connections are rejected.**
+- The API connects with `sslmode=require` (`POSTGRES_SSLMODE`).
+- Postgres is published on `127.0.0.1:5432` only, so it isn't reachable from your network.
+
+Useful commands:
+
+```bash
+docker compose logs -f backend        # API logs
+docker compose exec db psql -U htrack26 -d htrack26   # SQL shell
+docker compose down                   # stop (data kept)
+docker compose down -v                # stop and DELETE the database volume
+```
+
+## Run locally (API on your machine, Postgres in Docker)
+
+```bash
+docker compose up -d db
+cd backend
+python -m venv .venv
+.venv\Scripts\activate                # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload         # uses POSTGRES_HOST=localhost from .env
+```
+
+## Test
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests set `DATABASE_URL` to a temporary SQLite file, so they need neither Postgres nor Docker.
+
+## Next steps
+- Add **Alembic** for schema migrations once the schema starts changing in production
+  (right now `create_all` creates missing tables on startup but does not alter existing ones).

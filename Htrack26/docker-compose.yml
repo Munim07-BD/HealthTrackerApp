@@ -1,0 +1,49 @@
+# Start everything:   docker compose up -d --build
+# View logs:          docker compose logs -f
+# Stop:               docker compose down          (data is kept)
+# Wipe the database:  docker compose down -v
+#
+# Configuration comes from backend/.env (copy backend/.env.example first).
+services:
+  db:
+    image: postgres:17
+    container_name: htrack26-db
+    env_file:
+      - ./backend/.env
+    environment:
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs on first start: unique TLS cert + SSL-only connections.
+      - ./docker/postgres/init-ssl.sh:/docker-entrypoint-initdb.d/init-ssl.sh:ro
+    ports:
+      # Bound to localhost only, for local tools (DBeaver, psql, uvicorn on the host).
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    image: htrack26-backend
+    container_name: htrack26-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      # Uploaded medical reports persist on the host.
+      - ./backend/uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  pgdata:

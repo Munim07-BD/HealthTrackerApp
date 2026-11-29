@@ -1,0 +1,32 @@
+# Keep the build context small and never bake secrets or patient data into the image.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Runtime data is mounted as a volume, not copied into the image
+data/
+uploads/
+*.db
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+
+# Not needed at runtime
+tests/
+requirements-dev.txt
+README.md
+Dockerfile
+.dockerignore
+.gitignore
+.git/
+.idea/
+.vscode/

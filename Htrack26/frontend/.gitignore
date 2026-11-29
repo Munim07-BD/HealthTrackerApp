@@ -1,0 +1,104 @@
+# =============================================================
+# Htrack26 frontend (Flutter) .gitignore
+# Based on the official `flutter create` template, plus all
+# platform folders so it stays correct if iOS/desktop are added.
+# =============================================================
+
+# ---- Miscellaneous ----
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# ---- IntelliJ / Android Studio ----
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# ---- VS Code (keep shared launch config if you add one) ----
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ---- Flutter / Dart / Pub ----
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# ---- Symbolication / obfuscation ----
+app.*.symbols
+app.*.map.json
+
+# ---- Android ----
+/android/app/debug
+/android/app/profile
+/android/app/release
+**/android/.gradle/
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+*.jks
+*.keystore
+
+# ---- iOS / macOS ----
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/**/DerivedData/
+**/ios/**/Icon?
+**/ios/**/Pods/
+**/ios/**/.symlinks/
+**/ios/**/profile
+**/ios/**/xcuserdata
+**/ios/.generated/
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/app.flx
+**/ios/Flutter/app.zip
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+**/macos/Flutter/ephemeral/
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+**/macos/Pods/
+
+# ---- Linux / Windows desktop ----
+**/linux/flutter/ephemeral/
+**/windows/flutter/ephemeral/
+
+# ---- Web ----
+/web/flutter_service_worker.js
+
+# ---- Widget preview ----
+.widget_preview/
+
+# ---- Environment / secrets ----
+.env
+.env.*
+!.env.example
