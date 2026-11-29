@@ -51,6 +51,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 **/android/.gradle/
+**/android/.kotlin/
 **/android/captures/
 **/android/gradlew
 **/android/gradlew.bat
