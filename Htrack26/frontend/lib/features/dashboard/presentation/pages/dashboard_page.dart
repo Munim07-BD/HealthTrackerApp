@@ -39,7 +39,7 @@ class DashboardPage extends StatelessWidget {
     ),
     _DashboardItem(
       title: 'Doctor Access',
-      description: 'Share results with a doctor, approve referrals, see who viewed your data.',
+      description: 'Share results with doctors and see who viewed them.',
       icon: Icons.share_outlined,
       route: '/sharing',
     ),
@@ -134,6 +134,8 @@ class DashboardPage extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               item.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.grey.shade700,
                                 fontSize: 13,
