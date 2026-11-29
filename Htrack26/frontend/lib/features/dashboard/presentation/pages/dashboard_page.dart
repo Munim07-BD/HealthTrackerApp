@@ -38,6 +38,12 @@ class DashboardPage extends StatelessWidget {
       route: '/history',
     ),
     _DashboardItem(
+      title: 'Doctor Access',
+      description: 'Share results with a doctor, approve referrals, see who viewed your data.',
+      icon: Icons.share_outlined,
+      route: '/sharing',
+    ),
+    _DashboardItem(
       title: 'My Profile',
       description: 'Manage your profile.',
       icon: Icons.person_outline,

@@ -6,10 +6,13 @@ from app.controllers import (
     auth_controller,
     consultation_controller,
     diagnostic_controller,
+    doctor_auth_controller,
+    doctor_portal_controller,
     health_controller,
     patient_controller,
     prescription_controller,
     report_controller,
+    sharing_controller,
 )
 
 api_router = APIRouter(prefix="/api")
@@ -18,6 +21,9 @@ for controller in (
     health_controller,
     auth_controller,
     diagnostic_controller,
+    sharing_controller,
+    doctor_auth_controller,
+    doctor_portal_controller,
     patient_controller,
     consultation_controller,
     prescription_controller,

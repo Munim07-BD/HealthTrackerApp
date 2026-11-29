@@ -4,6 +4,8 @@ Everything they need (paging, lookups scoped to a patient) comes from
 BaseRepository; each one only declares its entity and default ordering.
 """
 
+from sqlalchemy import select
+
 from app.entities import Consultation, DiagnosticResult, MedicalReport, Prescription
 from app.repositories.base import BaseRepository
 
@@ -26,3 +28,21 @@ class MedicalReportRepository(BaseRepository[MedicalReport]):
 class DiagnosticResultRepository(BaseRepository[DiagnosticResult]):
     entity = DiagnosticResult
     default_order = (DiagnosticResult.test_date, DiagnosticResult.id)
+
+    def test_names(self, patient_id: int) -> list[str]:
+        return list(
+            self.db.scalars(
+                select(DiagnosticResult.test_name)
+                .where(DiagnosticResult.patient_id == patient_id)
+                .distinct()
+                .order_by(DiagnosticResult.test_name)
+            )
+        )
+
+    def for_test(self, patient_id: int, test_name: str) -> list[DiagnosticResult]:
+        """One test's results, oldest first."""
+        return list(
+            self.db.scalars(
+                self._by_patient(patient_id).where(DiagnosticResult.test_name == test_name)
+            )
+        )

@@ -103,6 +103,24 @@ docker compose down                   # stop (data kept)
 docker compose down -v                # stop and DELETE the database volume
 ```
 
+## Doctor accounts
+
+Doctors sign up in the app (role "Doctor") and stay **pending** until an admin approves
+their licence. Until then they can log in but see no patient data. Approve or reject them with:
+
+```bash
+docker compose exec backend python -m app.cli list-doctors
+docker compose exec backend python -m app.cli approve-doctor doctor@example.com
+docker compose exec backend python -m app.cli reject-doctor doctor@example.com
+```
+
+Patients choose which tests to share with which verified doctor, for 24 hours, 7 days or
+30 days (`/api/auth/sharing`). Doctors only see patients with an active grant
+(`/api/doctor/...`). A doctor can add a colleague (active straight away, same tests and end
+date) or refer the patient (the patient must approve). Revoking a grant also ends any
+colleague or referral access that came through it. Every view is written to the patient's
+access log (`/api/auth/access-log`).
+
 ## Run locally (API on your machine, Postgres in Docker)
 
 ```bash

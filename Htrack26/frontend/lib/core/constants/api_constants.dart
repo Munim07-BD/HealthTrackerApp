@@ -12,4 +12,6 @@ class ApiConstants {
 
   static const String tokenStorageKey = 'htrack26_access_token';
   static const String patientStorageKey = 'htrack26_patient';
+  static const String doctorStorageKey = 'htrack26_doctor';
+  static const String roleStorageKey = 'htrack26_role';
 }

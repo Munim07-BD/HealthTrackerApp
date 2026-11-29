@@ -3,67 +3,96 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
 
+class ShellDestination {
+  final String title;
+  final IconData icon;
+  final String route;
+
+  const ShellDestination(this.title, this.icon, this.route);
+}
+
+const List<ShellDestination> patientDestinations = [
+  ShellDestination('Dashboard', Icons.dashboard_outlined, '/'),
+  ShellDestination('Medical Reports', Icons.folder_open_outlined, '/reports'),
+  ShellDestination('Consultations', Icons.medical_services_outlined, '/consultations'),
+  ShellDestination('Prescriptions', Icons.receipt_long_outlined, '/prescriptions'),
+  ShellDestination('Health Trends', Icons.show_chart, '/trends'),
+  ShellDestination('Medical History', Icons.history, '/history'),
+  ShellDestination('Doctor Access', Icons.share_outlined, '/sharing'),
+  ShellDestination('My Profile', Icons.person_outline, '/profile'),
+];
+
+const List<ShellDestination> doctorDestinations = [
+  ShellDestination('Patients', Icons.people_alt_outlined, '/doctor'),
+  ShellDestination('Referrals', Icons.forward_to_inbox_outlined, '/doctor/referrals'),
+  ShellDestination('Profile', Icons.badge_outlined, '/doctor/profile'),
+];
+
 class HtrackShell extends StatelessWidget {
   final int selectedIndex;
   final Widget child;
+  final List<ShellDestination> destinations;
+
+  /// Overrides the app bar title (e.g. on a detail page).
+  final String? title;
+
+  /// Shows a back arrow to [backRoute] instead of the menu button.
+  final String? backRoute;
 
   const HtrackShell({
     super.key,
     required this.selectedIndex,
     required this.child,
+    this.destinations = patientDestinations,
+    this.title,
+    this.backRoute,
   });
 
-  static const List<String> _titles = [
-    'Dashboard',
-    'Medical Reports',
-    'Consultations',
-    'Prescriptions',
-    'Health Trends',
-    'Medical History',
-    'My Profile',
-  ];
+  bool get _isDoctor => identical(destinations, doctorDestinations);
 
-  static const List<IconData> _icons = [
-    Icons.dashboard_outlined,
-    Icons.folder_open_outlined,
-    Icons.medical_services_outlined,
-    Icons.receipt_long_outlined,
-    Icons.show_chart,
-    Icons.history,
-    Icons.person_outline,
-  ];
-
-  static const List<String> _routes = [
-    '/',
-    '/reports',
-    '/consultations',
-    '/prescriptions',
-    '/trends',
-    '/history',
-    '/profile',
-  ];
-
-  void _navigate(BuildContext context, int index) {
-    context.go(_routes[index]);
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await ApiService.logout();
+    } catch (_) {
+      // The local session is cleared either way.
+    }
+    if (context.mounted) context.go('/login');
   }
+
+  Widget _brand({double size = 25}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Htrack26',
+            style: TextStyle(
+              fontSize: size,
+              fontWeight: FontWeight.bold,
+              color: Colors.teal,
+            ),
+          ),
+          if (_isDoctor)
+            const Text(
+              'DOCTOR PORTAL',
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 1.4,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey,
+              ),
+            ),
+        ],
+      );
 
   Widget _buildNavigation(BuildContext context, {required bool drawerMode}) {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       children: [
         if (drawerMode)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(12, 12, 12, 24),
-            child: Text(
-              'Htrack26',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-                color: Colors.teal,
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+            child: _brand(),
           ),
-        for (int i = 0; i < _titles.length; i++)
+        for (int i = 0; i < destinations.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 5),
             child: ListTile(
@@ -73,13 +102,13 @@ class HtrackShell extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
-              leading: Icon(_icons[i]),
-              title: Text(_titles[i]),
+              leading: Icon(destinations[i].icon),
+              title: Text(destinations[i].title),
               onTap: () {
                 if (drawerMode) {
                   Navigator.of(context).pop();
                 }
-                _navigate(context, i);
+                context.go(destinations[i].route);
               },
             ),
           ),
@@ -95,24 +124,33 @@ class HtrackShell extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(_titles[selectedIndex]),
-            actions: [IconButton(tooltip: 'Logout', icon: const Icon(Icons.logout), onPressed: () async {
-              try { await ApiService.logout(); if (context.mounted) context.go('/login'); }
-              catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
-            })],
+            title: Text(title ?? destinations[selectedIndex].title),
+            actions: [
+              IconButton(
+                tooltip: 'Logout',
+                icon: const Icon(Icons.logout),
+                onPressed: () => _logout(context),
+              ),
+            ],
             backgroundColor: Colors.white,
             surfaceTintColor: Colors.white,
             elevation: 0,
-            leading: isDesktop
-                ? null
-                : Builder(
-                    builder: (context) => IconButton(
-                      icon: const Icon(Icons.menu),
-                      onPressed: () {
-                        Scaffold.of(context).openDrawer();
-                      },
-                    ),
-                  ),
+            leading: backRoute != null
+                ? IconButton(
+                    tooltip: 'Back',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => context.go(backRoute!),
+                  )
+                : isDesktop
+                    ? null
+                    : Builder(
+                        builder: (context) => IconButton(
+                          icon: const Icon(Icons.menu),
+                          onPressed: () {
+                            Scaffold.of(context).openDrawer();
+                          },
+                        ),
+                      ),
           ),
           drawer: isDesktop
               ? null
@@ -143,16 +181,9 @@ class HtrackShell extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.all(22),
-                          child: Text(
-                            'Htrack26',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.teal,
-                            ),
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(22),
+                          child: _brand(size: 26),
                         ),
                         Expanded(
                           child: _buildNavigation(context, drawerMode: false),

@@ -9,6 +9,8 @@ from datetime import date
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.entities.patient import normalize_patient_code
+
 _EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 
@@ -53,4 +55,4 @@ class PatientLogin(BaseModel):
     @field_validator("patient_code")
     @classmethod
     def normalize_patient_code(cls, value: str) -> str:
-        return value.strip().upper()
+        return normalize_patient_code(value)

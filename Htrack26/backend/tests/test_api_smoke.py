@@ -1,5 +1,17 @@
 """End-to-end smoke test covering the main patient workflow."""
 
+from app.entities.patient import format_patient_code, normalize_patient_code
+
+
+def test_patient_code_format():
+    assert [format_patient_code(n) for n in (1, 9, 99, 100, 999, 1000)] == [
+        "HT26-01", "HT26-09", "HT26-99", "HT26-100", "HT26-999", "HT26-1000",
+    ]
+    assert normalize_patient_code(" ht26-000001 ") == "HT26-01"
+    assert normalize_patient_code("HT26-1") == "HT26-01"
+    assert normalize_patient_code("HT26-1000") == "HT26-1000"
+    assert normalize_patient_code("something") == "SOMETHING"
+
 
 def test_health(client):
     assert client.get("/").json()["status"] == "success"
@@ -16,13 +28,12 @@ def test_patient_workflow(client):
     assert response.status_code == 201
     patient = response.json()["patient"]
     pid = patient["id"]
-    assert patient["patient_code"].startswith("HT26-")
+    assert patient["patient_code"] == format_patient_code(pid)
 
-    response = client.post(
-        "/api/auth/login",
-        json={"patient_code": patient["patient_code"], "password": "secret123"},
-    )
-    assert response.status_code == 200
+    # The old long form and lower case still log in.
+    for typed in (patient["patient_code"], f"ht26-{pid:06d}", f"HT26-{pid}"):
+        response = client.post("/api/auth/login", json={"patient_code": typed, "password": "secret123"})
+        assert response.status_code == 200, typed
     headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     assert client.get("/api/auth/me", headers=headers).json()["patient"]["patient_id"] == pid
