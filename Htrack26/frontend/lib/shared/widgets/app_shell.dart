@@ -165,7 +165,7 @@ class HtrackShell extends StatelessWidget {
               color: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: const Text(
-                'Project done by Avishek Mallick | 2131534',
+                'Project done by Avishek, Munim and Kabir',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
