@@ -10,8 +10,10 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.db.session import get_db
 from app.entities.doctor import VERIFICATION_APPROVED
+from app.models.admin import CurrentAdmin
 from app.models.auth import CurrentPatient
 from app.models.doctor import CurrentDoctor
+from app.services.admin_auth_service import AdminAuthService
 from app.services.auth_service import AuthService
 from app.services.doctor_auth_service import DoctorAuthService
 
@@ -71,6 +73,15 @@ def get_verified_doctor(current: CurrentDoctorUser) -> CurrentDoctor:
 
 
 VerifiedDoctor = Annotated[CurrentDoctor, Depends(get_verified_doctor)]
+
+
+def get_current_admin(db: DbSession, credentials: Credentials) -> CurrentAdmin:
+    if credentials is None:
+        raise UnauthorizedError("Please log in to continue.")
+    return AdminAuthService(db).authenticate(credentials.credentials)
+
+
+AdminUser = Annotated[CurrentAdmin, Depends(get_current_admin)]
 
 
 # --- pagination -------------------------------------------------------------

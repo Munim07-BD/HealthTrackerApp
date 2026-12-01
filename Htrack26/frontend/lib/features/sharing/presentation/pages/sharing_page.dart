@@ -147,6 +147,12 @@ class _AccessTabState extends State<_AccessTab> {
             padding: const EdgeInsets.all(20),
             children: [
               const HintText('Who can see your data right now, and until when.'),
+              const SizedBox(height: 6),
+              const HintText(
+                'Doctors you share with can also read your saved prescriptions, but only during '
+                'the hours set by Htrack26 admins. Each time they do, it appears in your access log.',
+                icon: Icons.receipt_long_outlined,
+              ),
               const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: () => _share(tests),

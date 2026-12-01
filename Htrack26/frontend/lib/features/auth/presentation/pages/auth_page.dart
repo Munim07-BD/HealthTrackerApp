@@ -12,7 +12,9 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   bool isLogin = true;
-  bool isDoctor = false;
+  String role = ApiService.rolePatient;
+  bool get isDoctor => role == ApiService.roleDoctor;
+  bool get isAdmin => role == ApiService.roleAdmin;
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   bool isSubmitting = false;
@@ -109,6 +111,20 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
+  /// Admins can only log in: their accounts are created by other admins.
+  Future<void> _submitAdmin() async {
+    final response = await ApiService.loginAdmin(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+    await ApiService.saveSession(response);
+    if (!mounted) return;
+    final admin = response['admin'] is Map ? response['admin'] as Map : {};
+    _showMessage('Welcome, ${admin['full_name'] ?? 'Admin'}!');
+    if (!context.mounted) return;
+    context.go('/admin');
+  }
+
   void _showMessage(String message, {bool isError = false}) {
     if (!mounted) return;
 
@@ -132,7 +148,9 @@ class _AuthPageState extends State<AuthPage> {
     setState(() => isSubmitting = true);
 
     try {
-      if (isDoctor) {
+      if (isAdmin) {
+        await _submitAdmin();
+      } else if (isDoctor) {
         await _submitDoctor();
       } else if (isLogin) {
         final response = await ApiService.loginPatient(
@@ -295,9 +313,13 @@ class _AuthPageState extends State<AuthPage> {
     _formKey.currentState?.reset();
   }
 
-  void _changeRole(bool doctor) {
+  void _changeRole(String newRole) {
     if (isSubmitting) return;
-    setState(() => isDoctor = doctor);
+    setState(() {
+      role = newRole;
+      // There is no admin sign-up: admins are added by other admins.
+      if (isAdmin) isLogin = true;
+    });
     _formKey.currentState?.reset();
   }
 
@@ -311,6 +333,7 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   String get _subtitle {
+    if (isAdmin) return 'Admin portal. Sign in with your admin email.';
     if (isLogin) {
       return isDoctor
           ? 'Doctor portal. Sign in with your email.'
@@ -378,26 +401,33 @@ class _AuthPageState extends State<AuthPage> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        SegmentedButton<bool>(
+                        SegmentedButton<String>(
                           segments: const [
                             ButtonSegment(
-                              value: false,
+                              value: ApiService.rolePatient,
                               label: Text('Patient'),
                               icon: Icon(Icons.person_outline),
                             ),
                             ButtonSegment(
-                              value: true,
+                              value: ApiService.roleDoctor,
                               label: Text('Doctor'),
                               icon: Icon(Icons.medical_services_outlined),
                             ),
+                            ButtonSegment(
+                              value: ApiService.roleAdmin,
+                              label: Text('Admin'),
+                              icon: Icon(Icons.admin_panel_settings_outlined),
+                            ),
                           ],
-                          selected: {isDoctor},
+                          selected: {role},
+                          showSelectedIcon: false,
                           onSelectionChanged: (selection) {
                             _changeRole(selection.first);
                           },
                         ),
                         const SizedBox(height: 16),
 
+                        if (!isAdmin)
                         SegmentedButton<bool>(
                           segments: const [
                             ButtonSegment(
@@ -481,7 +511,7 @@ class _AuthPageState extends State<AuthPage> {
                           ],
                         ],
 
-                        if (isLogin && isDoctor)
+                        if (isLogin && (isDoctor || isAdmin))
                           _field(
                             controller: _emailController,
                             label: 'Email address',
@@ -491,7 +521,7 @@ class _AuthPageState extends State<AuthPage> {
                                 _validateEmail(value, required: true),
                           ),
 
-                        if (isLogin && !isDoctor)
+                        if (isLogin && !isDoctor && !isAdmin)
                           _field(
                             controller: _patientCodeController,
                             label: 'Patient ID (e.g. HT26-01)',
@@ -595,17 +625,25 @@ class _AuthPageState extends State<AuthPage> {
 
                         const SizedBox(height: 16),
 
-                        TextButton(
-                          onPressed: isSubmitting
-                              ? null
-                              : () => _changeMode(!isLogin),
-                          child: Text(
-                            isLogin
-                                ? 'New ${isDoctor ? 'doctor' : 'patient'}? Create an account'
-                                : 'Already registered? Login',
-                            style: const TextStyle(color: Colors.teal),
+                        if (isAdmin)
+                          Text(
+                            'Admin accounts are created by an existing admin, '
+                            'or on the server with: python -m app.cli create-admin',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                          )
+                        else
+                          TextButton(
+                            onPressed: isSubmitting
+                                ? null
+                                : () => _changeMode(!isLogin),
+                            child: Text(
+                              isLogin
+                                  ? 'New ${isDoctor ? 'doctor' : 'patient'}? Create an account'
+                                  : 'Already registered? Login',
+                              style: const TextStyle(color: Colors.teal),
+                            ),
                           ),
-                        ),
 
                         const SizedBox(height: 8),
                         Text(

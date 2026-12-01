@@ -1,4 +1,5 @@
-"""The doctor's side: patients shared with them, test graphs, notes, colleagues, referrals.
+"""The doctor's side: patients shared with them, test graphs, notes, prescriptions,
+colleagues and referrals.
 
 Every method checks access through AccessResolver, and every look at patient
 data is written to that patient's access log.
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, ensure_found
 from app.core.security import utc_now
-from app.entities import AccessGrant, DiagnosticResult, Doctor, DoctorNote, Patient
+from app.entities import AccessGrant, DiagnosticResult, Doctor, DoctorNote, Patient, Prescription
 from app.entities.access import KIND_COLLEAGUE, KIND_REFERRAL, STATUS_ACTIVE, STATUS_PENDING
 from app.models.doctor import CurrentDoctor, NoteCreate, ReferralCreate
 from app.repositories.doctor_repository import (
@@ -20,8 +21,9 @@ from app.repositories.doctor_repository import (
     DoctorNoteRepository,
     DoctorRepository,
 )
+from app.repositories.base import Page
 from app.repositories.patient_repository import PatientRepository
-from app.repositories.record_repositories import DiagnosticResultRepository
+from app.repositories.record_repositories import DiagnosticResultRepository, PrescriptionRepository
 from app.services.access_service import (
     AccessResolver,
     DoctorAccess,
@@ -29,6 +31,7 @@ from app.services.access_service import (
     GrantInfo,
     doctor_display_name,
 )
+from app.services.prescription_access_service import PrescriptionAccessService, ResolvedSchedule
 from app.services.trend_analysis import TrendResult, analyze
 
 ENDING_SOON = timedelta(days=2)
@@ -62,6 +65,14 @@ class PatientOverview:
     access: DoctorAccess
     tests: list[TestSummary]
     care_team: list[Doctor]
+    prescription_access: ResolvedSchedule
+
+
+@dataclass(frozen=True)
+class PatientPrescriptions:
+    patient: Patient
+    page: Page[Prescription]
+    prescription_access: ResolvedSchedule
 
 
 @dataclass(frozen=True)
@@ -83,6 +94,7 @@ class DoctorPortalService:
         self.notes = DoctorNoteRepository(db)
         self.log = AccessLogRepository(db)
         self.resolver = AccessResolver(db)
+        self.hours = PrescriptionAccessService(db)
 
     @property
     def _me(self) -> str:
@@ -114,7 +126,9 @@ class DoctorPortalService:
         tests = [self._summary(patient_id, name) for name in access.test_names]
         self.log.record(patient_id, "doctor", f"{self._me} opened your shared data.")
         self.db.commit()
-        return PatientOverview(patient, access, tests, self._care_team(patient_id))
+        return PatientOverview(
+            patient, access, tests, self._care_team(patient_id), self.hours.resolve(self.doctor.doctor_id)
+        )
 
     def test_detail(self, patient_id: int, test_name: str) -> TestDetail:
         patient, access = self._require_access(patient_id)
@@ -138,6 +152,22 @@ class DoctorPortalService:
                 note=data.note,
             )
         )
+
+    # --- prescriptions (only inside the hours an admin set) -------------------
+
+    def prescription_access(self) -> ResolvedSchedule:
+        return self.hours.resolve(self.doctor.doctor_id)
+
+    def prescriptions(self, patient_id: int, limit: int, offset: int) -> PatientPrescriptions:
+        """A patient's saved prescriptions: needs the patient's active grant AND open hours."""
+        patient, _ = self._require_access(patient_id)
+        schedule = self.hours.resolve(self.doctor.doctor_id)
+        if not schedule.open_now:
+            raise ForbiddenError(schedule.closed_message)
+        page = PrescriptionRepository(self.db).page_by_patient(patient_id, limit, offset)
+        self.log.record(patient_id, "doctor", f"{self._me} viewed your prescriptions.")
+        self.db.commit()
+        return PatientPrescriptions(patient, page, schedule)
 
     # --- colleagues and referrals -------------------------------------------
 

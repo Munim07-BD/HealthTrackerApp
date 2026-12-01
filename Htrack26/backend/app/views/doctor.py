@@ -7,8 +7,16 @@ from app.entities import Doctor
 from app.models.doctor import CurrentDoctor
 from app.services.access_service import DoctorAccess, GrantInfo
 from app.services.doctor_auth_service import DoctorLoginResult
-from app.services.doctor_portal_service import PatientCard, PatientOverview, TestDetail, TestSummary
+from app.services.doctor_portal_service import (
+    PatientCard,
+    PatientOverview,
+    PatientPrescriptions,
+    TestDetail,
+    TestSummary,
+)
+from app.services.prescription_access_service import ResolvedSchedule
 from app.services.sharing_service import SharingOverview
+from app.views.records import PrescriptionView
 from app.views.response import ViewModel, render, render_many, success
 
 
@@ -22,6 +30,7 @@ class DoctorView(ViewModel):
     specialty: str
     licence_number: str
     verification_status: str
+    verification_note: str | None = None
     created_at: datetime
 
 
@@ -155,6 +164,7 @@ def patient_overview_view(overview: PatientOverview) -> dict:
             for t in overview.tests
         ],
         care_team=render_many(DoctorPublicView, overview.care_team),
+        prescription_access=prescription_access_view(overview.prescription_access),
     )
 
 
@@ -177,3 +187,30 @@ def test_detail_view(detail: TestDetail) -> dict:
 
 def referrals_view(infos: list[GrantInfo]) -> dict:
     return success(referrals=[grant_view(info) for info in infos])
+
+
+def prescription_access_view(schedule: ResolvedSchedule) -> dict:
+    """The doctor's own prescription access hours, as an admin set them."""
+    return {
+        "source": schedule.source,
+        "enabled": schedule.enabled,
+        "timezone": schedule.timezone,
+        "windows": schedule.windows,
+        "summary": schedule.summary,
+        "open_now": schedule.open_now,
+        "opens_at": schedule.opens_at.isoformat() if schedule.opens_at else None,
+        "closes_at": schedule.closes_at.isoformat() if schedule.closes_at else None,
+        "message": None if schedule.open_now else schedule.closed_message,
+    }
+
+
+def prescriptions_view(result: PatientPrescriptions) -> dict:
+    page = result.page
+    return success(
+        patient=render(SharedPatientView, result.patient),
+        prescription_access=prescription_access_view(result.prescription_access),
+        total_prescriptions=page.total,
+        limit=page.limit,
+        offset=page.offset,
+        prescriptions=render_many(PrescriptionView, page.items),
+    )

@@ -103,10 +103,28 @@ docker compose down                   # stop (data kept)
 docker compose down -v                # stop and DELETE the database volume
 ```
 
+## Admin portal
+
+Create the first admin from the project directory. The command prompts for a password.
+
+```bash
+docker compose exec backend python -m app.cli create-admin admin@example.com --name "Site Admin"
+```
+
+For a local backend, run the same command without `docker compose exec backend` from the
+`backend` directory. Then select **Admin** on the app's login page and sign in.
+
+- In **Doctors**, review pending registrations and approve or reject them. Open a doctor's
+  record to set custom prescription access hours or disable prescription access.
+- In **Prescription Access**, set the default hours for doctors without a custom schedule.
+  Each schedule uses its selected time zone. Without a schedule, prescription access is closed.
+- A doctor needs both an active patient grant and an open schedule to view saved prescriptions.
+
 ## Doctor accounts
 
 Doctors sign up in the app (role "Doctor") and stay **pending** until an admin approves
-their licence. Until then they can log in but see no patient data. Approve or reject them with:
+their licence. Until then they can log in but see no patient data. Use the admin portal
+or the following commands to manage verification:
 
 ```bash
 docker compose exec backend python -m app.cli list-doctors

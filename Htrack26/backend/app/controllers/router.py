@@ -3,6 +3,8 @@
 from fastapi import APIRouter
 
 from app.controllers import (
+    admin_auth_controller,
+    admin_controller,
     auth_controller,
     consultation_controller,
     diagnostic_controller,
@@ -24,6 +26,8 @@ for controller in (
     sharing_controller,
     doctor_auth_controller,
     doctor_portal_controller,
+    admin_auth_controller,
+    admin_controller,
     patient_controller,
     consultation_controller,
     prescription_controller,

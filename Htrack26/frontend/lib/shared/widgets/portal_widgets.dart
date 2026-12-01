@@ -91,11 +91,18 @@ class StatusChip extends StatelessWidget {
       case 'active':
       case 'approved':
       case 'stable':
+      case 'open now':
+      case 'custom hours':
         return Colors.teal.shade700;
       case 'revoked':
       case 'declined':
       case 'rejected':
+      case 'suspended':
+      case 'inactive':
+      case 'access off':
         return Colors.red.shade700;
+      case 'default hours':
+        return Colors.indigo.shade600;
       default:
         return Colors.grey.shade700;
     }

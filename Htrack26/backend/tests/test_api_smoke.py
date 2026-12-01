@@ -19,7 +19,7 @@ def test_health(client):
     assert client.get("/api/database/health").json()["status"] == "connected"
 
 
-def test_patient_workflow(client):
+def test_patient_workflow(client, admin_headers):
     # Register + login
     response = client.post(
         "/api/auth/register",
@@ -38,7 +38,10 @@ def test_patient_workflow(client):
 
     assert client.get("/api/auth/me", headers=headers).json()["patient"]["patient_id"] == pid
     assert client.get(f"/api/patients/{pid}", headers=headers).status_code == 200
-    assert client.get("/api/patients/search", params={"q": "Test"}).json()["total_results"] >= 1
+    # The patient directory is admin-only.
+    assert client.get("/api/patients/search", params={"q": "Test"}).status_code == 401
+    assert client.get("/api/patients/search", params={"q": "Test"}, headers=headers).status_code == 401
+    assert client.get("/api/patients/search", params={"q": "Test"}, headers=admin_headers).json()["total_results"] >= 1
 
     # Consultation + prescription
     response = client.post(

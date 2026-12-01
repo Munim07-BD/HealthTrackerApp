@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import (
     as_utc,
     generate_token,
@@ -41,6 +41,8 @@ class AuthService:
         patient = self.patients.get_by_code(data.patient_code)
         if not self._can_log_in(patient, data.password):
             raise UnauthorizedError("Invalid Patient ID or password.")
+        if not patient.is_active:
+            raise ForbiddenError("This patient account has been deactivated. Contact the Htrack26 team for help.")
 
         token = generate_token()
         expires_at = utc_now() + timedelta(days=settings.session_days)
@@ -78,7 +80,6 @@ class AuthService:
     def _can_log_in(patient: Patient | None, password: str) -> bool:
         return bool(
             patient
-            and patient.is_active
             and patient.password_hash
             and verify_password(password, patient.password_hash)
         )

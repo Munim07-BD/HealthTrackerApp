@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, true
+from sqlalchemy import DateTime, ForeignKey, String, Text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
@@ -23,6 +23,9 @@ class Doctor(TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     verification_status: Mapped[str] = mapped_column(String(20), default=VERIFICATION_PENDING)
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Set by an admin: the reason for a rejection or suspension, shown to the doctor.
+    verification_note: Mapped[str | None] = mapped_column(Text)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     @property
     def is_verified(self) -> bool:

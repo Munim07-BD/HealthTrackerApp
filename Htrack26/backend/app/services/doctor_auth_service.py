@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.exceptions import ConflictError, NotFoundError, UnauthorizedError
+from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.security import (
     as_utc,
     generate_token,
@@ -15,9 +15,11 @@ from app.core.security import (
     verify_password,
 )
 from app.entities import Doctor, DoctorSession
-from app.entities.doctor import VERIFICATION_PENDING
+from app.entities.doctor import VERIFICATION_APPROVED, VERIFICATION_PENDING
 from app.models.doctor import CurrentDoctor, DoctorAccountCreate, DoctorLogin
+from app.repositories.admin_repository import AdminAuditRepository
 from app.repositories.doctor_repository import DoctorRepository, DoctorSessionRepository
+from app.services.admin_auth_service import CLI_ACTOR
 
 
 @dataclass(frozen=True)
@@ -48,8 +50,11 @@ class DoctorAuthService:
     def login(self, data: DoctorLogin) -> DoctorLoginResult:
         # Pending and rejected doctors may log in: the app shows them their status.
         doctor = self.doctors.get_by_email(data.email)
-        if not (doctor and doctor.is_active and verify_password(data.password, doctor.password_hash)):
+        if not (doctor and verify_password(data.password, doctor.password_hash)):
             raise UnauthorizedError("Invalid email or password.")
+        if not doctor.is_active:
+            reason = f" Reason: {doctor.verification_note}" if doctor.verification_note else ""
+            raise ForbiddenError(f"This doctor account has been suspended by an admin.{reason}")
 
         token = generate_token()
         expires_at = utc_now() + timedelta(days=settings.session_days)
@@ -77,6 +82,7 @@ class DoctorAuthService:
             specialty=doctor.specialty,
             licence_number=doctor.licence_number,
             verification_status=doctor.verification_status,
+            verification_note=doctor.verification_note,
         )
 
     def logout(self, token: str) -> None:
@@ -84,12 +90,19 @@ class DoctorAuthService:
             raise UnauthorizedError("Invalid or expired session.")
         self.db.commit()
 
-    # --- admin (used by app.cli) -------------------------------------------
+    # --- admin (used by app.cli; the admin portal uses AdminDoctorService) ---
 
-    def set_verification(self, email: str, status: str) -> Doctor:
+    def set_verification(self, email: str, status: str, note: str | None = None) -> Doctor:
         doctor = self.doctors.get_by_email(email.strip().lower())
         if doctor is None:
             raise NotFoundError(f"No doctor account with email {email}.")
         doctor.verification_status = status
+        doctor.verified_at = utc_now() if status == VERIFICATION_APPROVED else None
+        doctor.verification_note = note
+        AdminAuditRepository(self.db).record(
+            None, CLI_ACTOR, f"doctor_{status}",
+            f"Set {doctor.full_name} to {status} from the command line." + (f" Note: {note}" if note else ""),
+            "doctor", doctor.id,
+        )
         self.db.commit()
         return doctor

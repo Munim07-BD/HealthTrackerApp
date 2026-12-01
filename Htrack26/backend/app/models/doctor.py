@@ -81,6 +81,7 @@ class CurrentDoctor(BaseModel):
     specialty: str
     licence_number: str
     verification_status: str
+    verification_note: str | None = None
 
 
 # --- sharing ------------------------------------------------------------------

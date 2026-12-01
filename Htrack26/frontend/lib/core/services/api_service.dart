@@ -13,18 +13,37 @@ class ApiService {
   static const String _tokenKey = ApiConstants.tokenStorageKey;
   static const String _patientKey = ApiConstants.patientStorageKey;
   static const String _doctorKey = ApiConstants.doctorStorageKey;
+  static const String _adminKey = ApiConstants.adminStorageKey;
   static const String _roleKey = ApiConstants.roleStorageKey;
 
   static const String rolePatient = 'patient';
   static const String roleDoctor = 'doctor';
+  static const String roleAdmin = 'admin';
+
+  /// Where each role's account is saved locally.
+  static const Map<String, String> _accountKeys = {
+    rolePatient: _patientKey,
+    roleDoctor: _doctorKey,
+    roleAdmin: _adminKey,
+  };
+
+  /// `/api/<path>` that checks a saved session, for each role.
+  static const Map<String, String> _mePaths = {
+    rolePatient: 'auth/me',
+    roleDoctor: 'doctor/auth/me',
+    roleAdmin: 'admin/auth/me',
+  };
 
   // SESSION
 
-  /// Saves a patient or doctor login response (doctor responses carry `doctor`).
+  /// Saves a patient, doctor or admin login response. Doctor and admin
+  /// responses carry `role` and their account under `doctor` / `admin`.
   static Future<void> saveSession(Map<String, dynamic> response) async {
     final token = response['access_token'];
-    final isDoctor = response['role'] == roleDoctor;
-    final account = isDoctor ? response['doctor'] : response['patient'];
+    final role = response['role'] == roleDoctor || response['role'] == roleAdmin
+        ? response['role'] as String
+        : rolePatient;
+    final account = response[role];
 
     if (token is! String || token.isEmpty || account is! Map) {
       throw Exception('Login response is missing session information.');
@@ -32,10 +51,10 @@ class ApiService {
 
     final prefs = await SharedPreferences.getInstance();
     await clearSession();
-    _restoredRole = Future.value(isDoctor ? roleDoctor : rolePatient);
+    _restoredRole = Future.value(role);
     await prefs.setString(_tokenKey, token);
-    await prefs.setString(_roleKey, isDoctor ? roleDoctor : rolePatient);
-    await prefs.setString(isDoctor ? _doctorKey : _patientKey, jsonEncode(account));
+    await prefs.setString(_roleKey, role);
+    await prefs.setString(_accountKeys[role]!, jsonEncode(account));
   }
 
   static Future<String?>? _restoredRole;
@@ -49,10 +68,9 @@ class ApiService {
     final role = await getRole();
     if (role == null) return null;
     try {
-      final isDoctor = role == roleDoctor;
       final response = await http
           .get(
-            Uri.parse('$baseUrl/api/${isDoctor ? 'doctor/auth' : 'auth'}/me'),
+            Uri.parse('$baseUrl/api/${_mePaths[role]}'),
             headers: await _authHeaders(),
           )
           .timeout(const Duration(seconds: 10));
@@ -60,11 +78,11 @@ class ApiService {
         await clearSession();
         return null;
       }
-      if (isDoctor && response.statusCode == 200) {
-        final doctor = jsonDecode(response.body)['doctor'];
-        if (doctor is Map) {
+      if (role != rolePatient && response.statusCode == 200) {
+        final account = jsonDecode(response.body)[role];
+        if (account is Map) {
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(_doctorKey, jsonEncode(doctor));
+          await prefs.setString(_accountKeys[role]!, jsonEncode(account));
         }
       }
     } catch (_) {
@@ -83,16 +101,21 @@ class ApiService {
   static Future<String?> getRole() async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getString(_tokenKey) == null) return null;
-    return prefs.getString(_roleKey) ?? rolePatient;
+    final role = prefs.getString(_roleKey);
+    return _accountKeys.containsKey(role) ? role : rolePatient;
   }
 
-  static Future<Map<String, dynamic>?> getSavedDoctor() async {
+  static Future<Map<String, dynamic>?> _getSaved(String key) async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_doctorKey);
+    final saved = prefs.getString(key);
     if (saved == null) return null;
     final decoded = jsonDecode(saved);
     return decoded is Map<String, dynamic> ? decoded : null;
   }
+
+  static Future<Map<String, dynamic>?> getSavedDoctor() => _getSaved(_doctorKey);
+
+  static Future<Map<String, dynamic>?> getSavedAdmin() => _getSaved(_adminKey);
 
   /// Re-reads the doctor's account (e.g. to see if verification was approved).
   static Future<Map<String, dynamic>> refreshDoctor() async {
@@ -127,6 +150,7 @@ class ApiService {
     await prefs.remove(_tokenKey);
     await prefs.remove(_patientKey);
     await prefs.remove(_doctorKey);
+    await prefs.remove(_adminKey);
     await prefs.remove(_roleKey);
   }
 
@@ -255,23 +279,6 @@ class ApiService {
     } catch (error) {
       throw Exception('Unable to connect to Htrack26 backend: $error');
     }
-  }
-
-  // PATIENTS
-
-  static Future<List<Map<String, dynamic>>> getPatients() async {
-    final response = await http
-        .get(Uri.parse('$baseUrl/api/patients'))
-        .timeout(const Duration(seconds: 15));
-
-    final data = _decodeResponse(response);
-    final patients = data['patients'];
-
-    if (patients is! List) {
-      throw Exception('Unexpected patient list response.');
-    }
-
-    return patients.whereType<Map<String, dynamic>>().toList();
   }
 
   // MEDICAL REPORTS
@@ -468,6 +475,15 @@ class ApiService {
   }) =>
       _authorizedRequest('/api/doctor/$path', method: method, body: body, query: query);
 
+  /// Calls `/api/admin/<path>` with the logged-in admin's token.
+  static Future<Map<String, dynamic>> adminRequest(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? body,
+    Map<String, String>? query,
+  }) =>
+      _authorizedRequest('/api/admin/$path', method: method, body: body, query: query);
+
   static Future<Map<String, dynamic>> _authorizedRequest(
     String path, {
     required String method,
@@ -533,12 +549,31 @@ class ApiService {
     return _decodeResponse(response);
   }
 
+  // ADMIN ACCOUNTS (no self-registration: admins are created by other admins)
+
+  static Future<Map<String, dynamic>> loginAdmin({
+    required String email,
+    required String password,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/admin/auth/login'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email.trim(), 'password': password}),
+        )
+        .timeout(const Duration(seconds: 20));
+    return _decodeResponse(response);
+  }
+
   /// Ends the session on the server, and always clears it locally, even if
   /// the server says the session had already expired.
   static Future<void> logout() async {
     try {
-      if (await getRole() == roleDoctor) {
+      final role = await getRole();
+      if (role == roleDoctor) {
         await doctorRequest('auth/logout', method: 'POST');
+      } else if (role == roleAdmin) {
+        await adminRequest('auth/logout', method: 'POST');
       } else {
         await patientRequest('logout', method: 'POST');
       }

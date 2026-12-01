@@ -28,6 +28,16 @@ const List<ShellDestination> doctorDestinations = [
   ShellDestination('Profile', Icons.badge_outlined, '/doctor/profile'),
 ];
 
+const List<ShellDestination> adminDestinations = [
+  ShellDestination('Dashboard', Icons.space_dashboard_outlined, '/admin'),
+  ShellDestination('Doctors', Icons.medical_services_outlined, '/admin/doctors'),
+  ShellDestination('Prescription Access', Icons.schedule_outlined, '/admin/prescription-access'),
+  ShellDestination('Patients', Icons.people_alt_outlined, '/admin/patients'),
+  ShellDestination('Activity Log', Icons.history_outlined, '/admin/activity'),
+  ShellDestination('Admins', Icons.admin_panel_settings_outlined, '/admin/admins'),
+  ShellDestination('My Account', Icons.manage_accounts_outlined, '/admin/account'),
+];
+
 class HtrackShell extends StatelessWidget {
   final int selectedIndex;
   final Widget child;
@@ -48,7 +58,11 @@ class HtrackShell extends StatelessWidget {
     this.backRoute,
   });
 
-  bool get _isDoctor => identical(destinations, doctorDestinations);
+  String? get _portalLabel {
+    if (identical(destinations, doctorDestinations)) return 'DOCTOR PORTAL';
+    if (identical(destinations, adminDestinations)) return 'ADMIN PORTAL';
+    return null;
+  }
 
   Future<void> _logout(BuildContext context) async {
     try {
@@ -70,10 +84,10 @@ class HtrackShell extends StatelessWidget {
               color: Colors.teal,
             ),
           ),
-          if (_isDoctor)
-            const Text(
-              'DOCTOR PORTAL',
-              style: TextStyle(
+          if (_portalLabel != null)
+            Text(
+              _portalLabel!,
+              style: const TextStyle(
                 fontSize: 11,
                 letterSpacing: 1.4,
                 fontWeight: FontWeight.w600,

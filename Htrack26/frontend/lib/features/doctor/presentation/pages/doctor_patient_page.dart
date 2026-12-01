@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/core/utils/formatters.dart';
+import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
 Future<List<Map<String, dynamic>>> searchColleagues(
@@ -51,6 +52,7 @@ class _DoctorPatientPageState extends State<DoctorPatientPage> {
         final tests = mapList(data['tests']);
         final team = mapList(data['care_team']);
         final shared = (access['test_names'] as List).join(', ');
+        final hours = AccessHours.from(data['prescription_access']);
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -98,6 +100,31 @@ class _DoctorPatientPageState extends State<DoctorPatientPage> {
             ),
             const SectionLabel('Shared tests'),
             for (final test in tests) _TestTile(widget.patientId, test),
+            const SectionLabel('Prescriptions'),
+            Card(
+              color: Colors.white,
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: Icon(
+                  hours.openNow ? Icons.receipt_long_outlined : Icons.lock_clock_outlined,
+                  color: hours.openNow ? Colors.teal : Colors.blueGrey,
+                ),
+                title: const Text('Saved prescriptions', style: TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  '${hours.stateLabel} · ${hours.nextChange}\n'
+                  'Your hours: ${hours.summary}',
+                ),
+                isThreeLine: true,
+                trailing: StatusChip.auto(hours.stateLabel),
+                onTap: () => context.go('/doctor/patients/${widget.patientId}/prescriptions'),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const HintText(
+              'You can open prescriptions only inside the hours an admin set for you.',
+              icon: Icons.schedule_outlined,
+            ),
             const SectionLabel('Care team'),
             if (team.isEmpty)
               const HintText('You are the only doctor on this case.')

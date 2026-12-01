@@ -25,6 +25,17 @@ class Fmt {
     return '${date(value)}, $hh:$mm';
   }
 
+  static const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  /// "Tue 1 Dec, 09:00" (in this device's time zone)
+  static String weekdayTime(Object? value) {
+    final d = parse(value);
+    if (d == null) return '-';
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mm = d.minute.toString().padLeft(2, '0');
+    return '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}, $hh:$mm';
+  }
+
   /// "ends in 6 days", "ends tomorrow", "ends today", "ended"
   static String endsIn(Object? value) {
     final d = parse(value);

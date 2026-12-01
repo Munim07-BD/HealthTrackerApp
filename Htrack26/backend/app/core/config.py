@@ -37,6 +37,15 @@ class Settings(BaseSettings):
     session_days: int = 7
     cors_origins: str = "*"  # comma-separated list, or *
 
+    # First admin account. Created on start-up when no admin with this email
+    # exists yet; an existing admin's password is never overwritten from here.
+    admin_email: str | None = None
+    admin_password: str | None = None
+    admin_name: str = "Htrack26 Admin"
+
+    # Time zone suggested for doctors' prescription access hours (IANA name).
+    default_timezone: str = "Asia/Dhaka"
+
     @model_validator(mode="after")
     def require_db_password(self):
         if not self.database_url and not self.postgres_password:

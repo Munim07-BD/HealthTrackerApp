@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/core/utils/formatters.dart';
+import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
 class DoctorProfilePage extends StatefulWidget {
@@ -14,6 +15,7 @@ class DoctorProfilePage extends StatefulWidget {
 
 class _DoctorProfilePageState extends State<DoctorProfilePage> {
   late Future<Map<String, dynamic>> _doctor = ApiService.refreshDoctor();
+  late Future<Map<String, dynamic>> _access = ApiService.doctorRequest('prescription-access');
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +67,34 @@ class _DoctorProfilePageState extends State<DoctorProfilePage> {
           const HintText(
             'Patients see only your name, specialty and that you are verified.',
             icon: Icons.lock_outline,
+          ),
+          const SectionLabel('Prescription access hours'),
+          FutureBuilder<Map<String, dynamic>>(
+            future: _access,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const LinearProgressIndicator();
+              }
+              if (snapshot.hasError) {
+                return Row(
+                  children: [
+                    Expanded(child: Text(Fmt.errorText(snapshot.error!))),
+                    TextButton(
+                      onPressed: () => setState(
+                        () => _access = ApiService.doctorRequest('prescription-access'),
+                      ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                );
+              }
+              return AccessStatusBanner(AccessHours.from(snapshot.data!['prescription_access']));
+            },
+          ),
+          const SizedBox(height: 8),
+          const HintText(
+            "Set by Htrack26 admins. You can open a patient's saved prescriptions only inside "
+            'these hours, and only while the patient shares data with you.',
           ),
         ],
       ),
@@ -170,6 +200,20 @@ class _DoctorPendingPageState extends State<DoctorPendingPage> {
                                 'account. This usually takes a short while.',
                         style: TextStyle(color: Colors.grey.shade700),
                       ),
+                      if (rejected && '${_doctor?['verification_note'] ?? ''}'.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            'Reason from the admin: ${_doctor!['verification_note']}',
+                            style: TextStyle(color: Colors.red.shade800),
+                          ),
+                        ),
+                      ],
                       if (_doctor != null) ...[
                         const SizedBox(height: 12),
                         Text(

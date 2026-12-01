@@ -1,4 +1,5 @@
-"""Doctor portal: patients with active access, test graphs, notes, colleagues, referrals.
+"""Doctor portal: patients with active access, test graphs, notes, prescriptions,
+colleagues and referrals.
 
 Every route needs a verified doctor. Access to each patient is checked in the service.
 """
@@ -7,7 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.controllers.deps import DbSession, VerifiedDoctor
+from app.controllers.deps import DbSession, PageQuery, VerifiedDoctor
 from app.models.doctor import ColleagueAdd, NoteCreate, ReferralCreate
 from app.services.doctor_portal_service import DoctorPortalService
 from app.views.doctor import (
@@ -16,6 +17,8 @@ from app.views.doctor import (
     grant_response,
     patient_cards_view,
     patient_overview_view,
+    prescription_access_view,
+    prescriptions_view,
     referrals_view,
     test_detail_view,
 )
@@ -50,6 +53,17 @@ def test_detail(patient_id: int, portal: Portal, name: str = Query(min_length=1,
 @router.post("/patients/{patient_id}/notes", status_code=status.HTTP_201_CREATED)
 def add_note(patient_id: int, data: NoteCreate, portal: Portal):
     return success("Note saved.", note=render(NoteView, portal.add_note(patient_id, data)))
+
+
+@router.get("/prescription-access")
+def my_prescription_access(portal: Portal):
+    return success(prescription_access=prescription_access_view(portal.prescription_access()))
+
+
+@router.get("/patients/{patient_id}/prescriptions")
+def patient_prescriptions(patient_id: int, portal: Portal, page: PageQuery):
+    """Only while the patient shares data with this doctor AND inside the admin-set hours."""
+    return prescriptions_view(portal.prescriptions(patient_id, page.limit, page.offset))
 
 
 @router.get("/colleagues")
