@@ -100,6 +100,33 @@ def test_admin_login_and_role_separation(client, admin_headers):
         "root@htrack26.test") == 1
 
 
+def test_self_registration_creates_only_the_first_admin(client, tmp_path, monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from app.db.session import get_db
+    from app.entities import Admin
+
+    engine = create_engine(f"sqlite:///{(tmp_path / 'registration.db').as_posix()}")
+    Admin.metadata.create_all(engine)
+
+    def isolated_db():
+        with Session(engine) as db:
+            yield db
+
+    monkeypatch.setitem(client.app.dependency_overrides, get_db, isolated_db)
+    payload = {
+        "full_name": "Registration Test",
+        "email": "registration@htrack26.test",
+        "password": "test-password",
+    }
+    path = "/api/admin/auth/register"
+    assert client.post(path, json=payload).status_code == 201
+    assert client.post(path, json={**payload, "email": "second@htrack26.test"}).status_code == 403
+    login = {key: payload[key] for key in ("email", "password")}
+    assert client.post("/api/admin/auth/login", json=login).status_code == 200
+
+
 def test_manage_admin_accounts(client, admin_headers):
     response = client.post("/api/admin/admins", headers=admin_headers,
                            json={"full_name": "Second Admin", "email": "Second@Htrack26.test", "password": "secondpass1"})

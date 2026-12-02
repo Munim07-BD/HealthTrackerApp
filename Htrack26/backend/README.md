@@ -105,7 +105,10 @@ docker compose down -v                # stop and DELETE the database volume
 
 ## Admin portal
 
-Create the first admin from the project directory. The command prompts for a password.
+Select **Admin → Register** in the app to create the first admin account. Once an
+admin exists, create additional accounts from **Admin Accounts** in the portal.
+
+You can also create an admin from the project directory. The command prompts for a password.
 
 ```bash
 docker compose exec backend python -m app.cli create-admin admin@example.com --name "Site Admin"

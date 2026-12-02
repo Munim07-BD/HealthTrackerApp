@@ -28,7 +28,12 @@ class _AdminPrescriptionAccessPageState extends State<AdminPrescriptionAccessPag
     return (results[0] as Map<String, dynamic>, results[1] as TimezoneCatalog);
   }
 
-  void _reload() => setState(() => _data = _load());
+  void _reload() {
+    final data = _load();
+    setState(() {
+      _data = data;
+    });
+  }
 
   Future<void> _saveDefault(Map<String, dynamic> body) async {
     final response = await ApiService.adminRequest('prescription-access/default', method: 'PUT', body: body);

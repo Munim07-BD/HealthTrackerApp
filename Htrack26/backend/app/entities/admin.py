@@ -7,6 +7,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin
 
+REGISTRATION_PENDING = "pending"
+REGISTRATION_REJECTED = "rejected"
+
 
 class Admin(TimestampMixin, Base):
     __tablename__ = "admins"
@@ -17,6 +20,7 @@ class Admin(TimestampMixin, Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    registration_status: Mapped[str | None] = mapped_column(String(16))
 
 
 class AdminSession(TimestampMixin, Base):

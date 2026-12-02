@@ -15,7 +15,9 @@ Future<List<Map<String, dynamic>>> _searchDoctors(String query, String? specialt
 /// Patient side of doctor access: share (16), manage (17), approve referrals (18),
 /// and see who viewed the data (20).
 class SharingPage extends StatelessWidget {
-  const SharingPage({super.key});
+  final String? specialty;
+
+  const SharingPage({super.key, this.specialty});
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +36,8 @@ class SharingPage extends StatelessWidget {
               ],
             ),
           ),
-          const Expanded(
-            child: TabBarView(children: [_AccessTab(), _AccessLogTab()]),
+          Expanded(
+            child: TabBarView(children: [_AccessTab(specialty: specialty), const _AccessLogTab()]),
           ),
         ],
       ),
@@ -44,7 +46,9 @@ class SharingPage extends StatelessWidget {
 }
 
 class _AccessTab extends StatefulWidget {
-  const _AccessTab();
+  final String? specialty;
+
+  const _AccessTab({this.specialty});
 
   @override
   State<_AccessTab> createState() => _AccessTabState();
@@ -61,7 +65,11 @@ class _AccessTabState extends State<_AccessTab> {
 
   Future<Map<String, dynamic>> _load() => ApiService.patientRequest('sharing');
 
-  void _reload() => setState(() => _sharing = _load());
+  void _reload() {
+    setState(() {
+      _sharing = _load();
+    });
+  }
 
   Future<void> _act(String path, String done) async {
     try {
@@ -96,15 +104,7 @@ class _AccessTabState extends State<_AccessTab> {
     if (ok == true) await _act('sharing/${grant['id']}/revoke', 'Access ended.');
   }
 
-  Future<void> _share(List<String> tests) async {
-    if (tests.isEmpty) {
-      showSnack(
-        context,
-        'Add test results on the Health Trends page before sharing them.',
-        isError: true,
-      );
-      return;
-    }
+  Future<void> _findDoctor(List<String> tests) async {
     List<String> specialties = [];
     try {
       specialties = await ApiService.getSpecialties();
@@ -114,11 +114,21 @@ class _AccessTabState extends State<_AccessTab> {
     final doctor = await pickDoctor(
       context,
       search: _searchDoctors,
-      title: 'Share with a doctor',
-      message: 'Only verified doctors are listed.',
-      specialties: specialties,
+      title: 'Find a doctor',
+      message: 'Browse verified doctors. Select a doctor to share test results.',
+      specialties: {...specialties, ?widget.specialty}.toList(),
+      initialSpecialty: widget.specialty,
     );
     if (doctor == null || !mounted) return;
+
+    if (tests.isEmpty) {
+      showSnack(
+        context,
+        'Add test results on the Health Trends page before sharing them.',
+        isError: true,
+      );
+      return;
+    }
 
     final granted = await showDialog<bool>(
       context: context,
@@ -155,9 +165,9 @@ class _AccessTabState extends State<_AccessTab> {
               ),
               const SizedBox(height: 14),
               FilledButton.icon(
-                onPressed: () => _share(tests),
-                icon: const Icon(Icons.share_outlined),
-                label: const Text('Share with a doctor'),
+                onPressed: () => _findDoctor(tests),
+                icon: const Icon(Icons.search),
+                label: const Text('Find a doctor'),
               ),
               if (pending.isNotEmpty) ...[
                 const SectionLabel('Needs your approval'),
@@ -434,7 +444,11 @@ class _AccessLogTabState extends State<_AccessLogTab> {
         (await ApiService.patientRequest('access-log', query: {'limit': '100'}))['entries'],
       );
 
-  void _reload() => setState(() => _entries = _load());
+  void _reload() {
+    setState(() {
+      _entries = _load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

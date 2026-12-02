@@ -43,3 +43,5 @@ class DiagnosticResultView(ViewModel):
     value: float
     unit: str
     test_date: date
+    reference_low: float | None
+    reference_high: float | None

@@ -24,6 +24,7 @@ class AdminView(ViewModel):
     full_name: str
     email: str
     is_active: bool
+    registration_status: str | None
     last_login_at: datetime | None
     created_at: datetime
 
@@ -191,8 +192,11 @@ def patient_response(message: str, patient) -> dict:
 
 # --- admins and dashboard -----------------------------------------------------------
 
-def admins_view(admins: list[Admin], current_id: int) -> dict:
-    return success(admins=[render(AdminView, a) | {"is_you": a.id == current_id} for a in admins])
+def admins_view(admins: list[Admin], current_id: int, can_review: bool) -> dict:
+    return success(
+        admins=[render(AdminView, a) | {"is_you": a.id == current_id} for a in admins],
+        can_review=can_review,
+    )
 
 
 def admin_response(message: str, admin: Admin) -> dict:
@@ -212,5 +216,6 @@ def dashboard_view(data: Dashboard) -> dict:
             "approved_doctors": data.approved_doctors,
         },
         pending_doctors=[doctor_view(d) for d in data.pending_doctors],
+        pending_admins=data.pending_admins,
         recent_activity=render_many(AuditEntryView, data.recent_activity),
     )

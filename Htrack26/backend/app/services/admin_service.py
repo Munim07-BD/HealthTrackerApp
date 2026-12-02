@@ -7,10 +7,11 @@ Admins manage accounts; they never see patients' medical content.
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import BadRequestError, ensure_found
+from app.core.exceptions import BadRequestError, ForbiddenError, ensure_found
+from app.entities.admin import REGISTRATION_PENDING, REGISTRATION_REJECTED
 from app.core.security import utc_now
 from app.entities import (
     AccessGrant,
@@ -109,6 +110,7 @@ class Dashboard:
     doctors_open_now: int
     approved_doctors: int
     pending_doctors: list[Doctor]
+    pending_admins: int
     recent_activity: list[AdminAuditEntry]
 
 
@@ -374,15 +376,41 @@ class AdminAccountService(_AdminServiceBase):
         self.sessions = AdminSessionRepository(db)
 
     def all(self) -> list[Admin]:
-        return self.admins.all()
+        can_review = self.can_review
+        return [admin for admin in self.admins.all() if not admin.registration_status or can_review]
+
+    @property
+    def can_review(self) -> bool:
+        return self.admin.admin_id == self.admins.first_id()
+
+    def review(self, admin_id: int, approved: bool) -> Admin:
+        if not self.can_review:
+            raise ForbiddenError("Only the first admin can review registrations.")
+        stmt = (
+            update(Admin)
+            .where(Admin.id == admin_id, Admin.registration_status == REGISTRATION_PENDING)
+            .values(is_active=approved, registration_status=None if approved else REGISTRATION_REJECTED)
+            .returning(Admin)
+        )
+        target = self.db.scalars(stmt).one_or_none()
+        if target is None:
+            raise BadRequestError("This registration is no longer pending.")
+        decision = "approved" if approved else "rejected"
+        self._record(f"admin_{decision}", f"{decision.capitalize()} admin registration for {target.email}.",
+                     TARGET_ADMIN, target.id)
+        return self._commit(target)
 
     def create(self, data: AdminCreate) -> Admin:
+        if not self.can_review:
+            raise ForbiddenError("Only the first admin can add admin accounts.")
         return AdminAuthService(self.db).create(data, created_by=self.admin.full_name, created_by_id=self.admin.admin_id)
 
     def deactivate(self, admin_id: int) -> Admin:
         target = self._get(admin_id)
         if target.id == self.admin.admin_id:
             raise BadRequestError("You cannot deactivate your own account.")
+        if target.id == self.admins.first_id():
+            raise ForbiddenError("The first admin must stay active to review registrations.")
         if not target.is_active:
             raise BadRequestError(f"{target.full_name} is already deactivated.")
         if self.admins.count_active() <= 1:
@@ -395,6 +423,8 @@ class AdminAccountService(_AdminServiceBase):
 
     def reactivate(self, admin_id: int) -> Admin:
         target = self._get(admin_id)
+        if target.registration_status:
+            raise ForbiddenError("This account requires a registration review.")
         if target.is_active:
             raise BadRequestError(f"{target.full_name} is already active.")
         target.is_active = True
@@ -430,6 +460,7 @@ class AdminOverviewService(_AdminServiceBase):
             select(AccessGrant).where(AccessGrant.status == STATUS_ACTIVE, AccessGrant.expires_at > now)
         )
         pending = doctors.page(VERIFICATION_PENDING, None, 5, 0).items
+        admins = AdminRepository(self.db)
 
         return Dashboard(
             doctor_counts=doctors.counts(),
@@ -446,6 +477,7 @@ class AdminOverviewService(_AdminServiceBase):
             doctors_open_now=open_now,
             approved_doctors=len(approved),
             pending_doctors=pending,
+            pending_admins=admins.count_pending() if self.admin.admin_id == admins.first_id() else 0,
             recent_activity=self.audit.page(8, 0).items,
         )
 

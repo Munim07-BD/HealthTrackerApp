@@ -551,6 +551,25 @@ class ApiService {
 
   // ADMIN ACCOUNTS (no self-registration: admins are created by other admins)
 
+  static Future<Map<String, dynamic>> registerAdmin({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/api/admin/auth/register'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'full_name': fullName,
+            'email': email,
+            'password': password,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    return _decodeResponse(response);
+  }
+
   static Future<Map<String, dynamic>> loginAdmin({
     required String email,
     required String password,

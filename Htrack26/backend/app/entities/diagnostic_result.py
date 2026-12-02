@@ -18,3 +18,5 @@ class DiagnosticResult(Base):
     value: Mapped[float]
     unit: Mapped[str] = mapped_column(String(40))
     test_date: Mapped[date]
+    reference_low: Mapped[float | None]
+    reference_high: Mapped[float | None]

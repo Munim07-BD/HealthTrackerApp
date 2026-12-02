@@ -149,9 +149,14 @@ final GoRouter appRouter = GoRouter(
     _patientPage(AppRoutes.reports, 1, (_, _) => const ReportsPage()),
     _patientPage(AppRoutes.consultations, 2, (_, _) => const ConsultationsPage()),
     _patientPage(AppRoutes.prescriptions, 3, (_, _) => const PrescriptionsPage()),
-    _patientPage(AppRoutes.trends, 4, (_, _) => const PatientDataPage(mode: 'results')),
+    _patientPage(AppRoutes.trends, 4, (_, state) => PatientDataPage(
+      mode: 'results',
+      reportId: int.tryParse(state.uri.queryParameters['report'] ?? ''),
+    )),
     _patientPage(AppRoutes.history, 5, (_, _) => const PatientDataPage(mode: 'history')),
-    _patientPage(AppRoutes.sharing, 6, (_, _) => const SharingPage()),
+    _patientPage(AppRoutes.sharing, 6, (_, state) => SharingPage(
+      specialty: state.uri.queryParameters['specialty'],
+    )),
     _patientPage(AppRoutes.profile, 7, (_, _) => const PatientDataPage(mode: 'profile')),
 
     // Doctor

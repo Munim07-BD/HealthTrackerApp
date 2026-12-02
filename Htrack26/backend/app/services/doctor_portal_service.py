@@ -32,7 +32,7 @@ from app.services.access_service import (
     doctor_display_name,
 )
 from app.services.prescription_access_service import PrescriptionAccessService, ResolvedSchedule
-from app.services.trend_analysis import TrendResult, analyze
+from app.services.trend_analysis import TrendResult, analyze_results
 
 ENDING_SOON = timedelta(days=2)
 
@@ -224,7 +224,10 @@ class DoctorPortalService:
 
     def _summary(self, patient_id: int, test_name: str) -> TestSummary:
         results = self.results.for_test(patient_id, test_name)
-        return TestSummary(test_name, results, analyze([r.value for r in results]))
+        if results:
+            latest_unit = results[-1].unit.casefold()
+            results = [result for result in results if result.unit.casefold() == latest_unit]
+        return TestSummary(test_name, results, analyze_results(results))
 
     def _flag(self, patient_id: int, access: DoctorAccess) -> str:
         if any(self._summary(patient_id, name).trend.is_concerning for name in access.test_names):

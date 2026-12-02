@@ -10,6 +10,7 @@ from app.entities import (
     PrescriptionAccessSchedule,
 )
 from app.entities.doctor import VERIFICATION_APPROVED, VERIFICATION_PENDING, VERIFICATION_REJECTED
+from app.entities.admin import REGISTRATION_PENDING
 from app.repositories.base import BaseRepository, Page
 
 
@@ -20,6 +21,14 @@ def _like(term: str) -> str:
 
 class AdminRepository(BaseRepository[Admin]):
     entity = Admin
+
+    def first_id(self) -> int | None:
+        return self.db.scalar(select(Admin.id).order_by(Admin.id).limit(1))
+
+    def count_pending(self) -> int:
+        return self.db.scalar(
+            select(func.count()).select_from(Admin).where(Admin.registration_status == REGISTRATION_PENDING)
+        ) or 0
 
     def get_by_email(self, email: str) -> Admin | None:
         return self.db.scalar(select(Admin).where(Admin.email == email))

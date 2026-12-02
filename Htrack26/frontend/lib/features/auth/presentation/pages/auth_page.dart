@@ -111,8 +111,26 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
-  /// Admins can only log in: their accounts are created by other admins.
   Future<void> _submitAdmin() async {
+    if (!isLogin) {
+      final response = await ApiService.registerAdmin(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        isLogin = true;
+        _passwordController.clear();
+        _confirmPasswordController.clear();
+        obscurePassword = true;
+        obscureConfirmPassword = true;
+      });
+      _showMessage(response['pending'] == true
+          ? 'Registration submitted. You can sign in after the first admin approves it.'
+          : 'Admin account created. You can now sign in.');
+      return;
+    }
     final response = await ApiService.loginAdmin(
       email: _emailController.text.trim(),
       password: _passwordController.text,
@@ -317,8 +335,6 @@ class _AuthPageState extends State<AuthPage> {
     if (isSubmitting) return;
     setState(() {
       role = newRole;
-      // There is no admin sign-up: admins are added by other admins.
-      if (isAdmin) isLogin = true;
     });
     _formKey.currentState?.reset();
   }
@@ -333,7 +349,11 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   String get _subtitle {
-    if (isAdmin) return 'Admin portal. Sign in with your admin email.';
+    if (isAdmin) {
+      return isLogin
+          ? 'Admin portal. Sign in with your admin email.'
+          : 'Create an admin account. After the first account, registrations require approval.';
+    }
     if (isLogin) {
       return isDoctor
           ? 'Doctor portal. Sign in with your email.'
@@ -402,6 +422,7 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         const SizedBox(height: 8),
                         SegmentedButton<String>(
+                          direction: Axis.vertical,
                           segments: const [
                             ButtonSegment(
                               value: ApiService.rolePatient,
@@ -427,7 +448,6 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         const SizedBox(height: 16),
 
-                        if (!isAdmin)
                         SegmentedButton<bool>(
                           segments: const [
                             ButtonSegment(
@@ -459,21 +479,22 @@ class _AuthPageState extends State<AuthPage> {
                           const SizedBox(height: 16),
                           _field(
                             controller: _emailController,
-                            label: isDoctor
+                            label: isDoctor || isAdmin
                                 ? 'Email address'
                                 : 'Email address (optional)',
                             icon: Icons.email_outlined,
                             keyboardType: TextInputType.emailAddress,
                             validator: (value) =>
-                                _validateEmail(value, required: isDoctor),
+                                _validateEmail(value, required: isDoctor || isAdmin),
                           ),
                           const SizedBox(height: 16),
-                          _field(
-                            controller: _phoneController,
-                            label: 'Phone number (optional)',
-                            icon: Icons.phone_outlined,
-                            keyboardType: TextInputType.phone,
-                          ),
+                          if (!isAdmin)
+                            _field(
+                              controller: _phoneController,
+                              label: 'Phone number (optional)',
+                              icon: Icons.phone_outlined,
+                              keyboardType: TextInputType.phone,
+                            ),
                           const SizedBox(height: 16),
                           if (isDoctor) ...[
                             DropdownButtonFormField<String>(
@@ -625,14 +646,7 @@ class _AuthPageState extends State<AuthPage> {
 
                         const SizedBox(height: 16),
 
-                        if (isAdmin)
-                          Text(
-                            'Admin accounts are created by an existing admin, '
-                            'or on the server with: python -m app.cli create-admin',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                          )
-                        else
+                        if (!isAdmin)
                           TextButton(
                             onPressed: isSubmitting
                                 ? null

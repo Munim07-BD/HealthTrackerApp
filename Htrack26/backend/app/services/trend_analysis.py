@@ -1,16 +1,15 @@
-"""Rule-based trend detection over one test's values, oldest first.
-
-The output describes *possible* trends for a clinician to judge. It is never a
-diagnosis. Reference ranges are not stored yet, so there is no out-of-range rule.
-"""
+"""Rule-based trends and lab reference-range checks for comparable results."""
 
 from dataclasses import dataclass, field
+
+from app.entities import DiagnosticResult
 
 RISING = "rising"
 FALLING = "falling"
 SUDDEN_CHANGE = "sudden change"
 STABLE = "stable"
 NOT_ENOUGH_DATA = "not enough data"
+OUT_OF_RANGE = "out of range"
 
 MIN_STREAK = 2          # consecutive rises/falls that count as a trend
 MIN_FIT = 0.6           # R² needed before a slope counts
@@ -32,7 +31,25 @@ class TrendResult:
 
     @property
     def is_concerning(self) -> bool:
-        return self.label in (RISING, FALLING, SUDDEN_CHANGE)
+        return self.label in (RISING, FALLING, SUDDEN_CHANGE, OUT_OF_RANGE)
+
+
+def analyze_results(results: list[DiagnosticResult]) -> TrendResult:
+    trend = analyze([result.value for result in results])
+    if not results:
+        return trend
+    latest = results[-1]
+    low, high = latest.reference_low, latest.reference_high
+    if low is None and high is None:
+        return trend
+    if low is not None and latest.value < low:
+        detail = f"Latest value is below the lab minimum of {low:g} {latest.unit}."
+    elif high is not None and latest.value > high:
+        detail = f"Latest value is above the lab maximum of {high:g} {latest.unit}."
+    else:
+        return TrendResult(trend.label, [*trend.rules, Rule("Lab reference range", False, "Within the supplied limits.")])
+    label = trend.label if trend.is_concerning else OUT_OF_RANGE
+    return TrendResult(label, [*trend.rules, Rule("Lab reference range", True, detail)])
 
 
 def _streak(values: list[float], rising: bool) -> int:

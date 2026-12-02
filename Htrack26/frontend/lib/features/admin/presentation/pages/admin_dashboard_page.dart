@@ -65,6 +65,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             padding: const EdgeInsets.all(20),
             children: [
               _Welcome(pendingCount: (doctors['pending'] as num?)?.toInt() ?? 0),
+              if ((data['pending_admins'] as num? ?? 0) > 0)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    title: const Text('Admin registrations awaiting approval'),
+                    subtitle: Text('${data['pending_admins']} pending'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/admin/admins'),
+                  ),
+                ),
               const SectionLabel('Overview'),
               TileGrid(
                 children: [

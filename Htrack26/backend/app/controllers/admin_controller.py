@@ -180,7 +180,17 @@ def reactivate_patient(patient_id: int, patients: Patients, data: ReviewNote | N
 
 @router.get("/admins")
 def list_admins(accounts: Accounts, current: AdminUser):
-    return admins_view(accounts.all(), current.admin_id)
+    return admins_view(accounts.all(), current.admin_id, accounts.can_review)
+
+
+@router.post("/admins/{admin_id}/approve")
+def approve_admin(admin_id: int, accounts: Accounts):
+    return admin_response("Admin registration approved.", accounts.review(admin_id, approved=True))
+
+
+@router.post("/admins/{admin_id}/reject")
+def reject_admin(admin_id: int, accounts: Accounts):
+    return admin_response("Admin registration rejected.", accounts.review(admin_id, approved=False))
 
 
 @router.post("/admins", status_code=status.HTTP_201_CREATED)

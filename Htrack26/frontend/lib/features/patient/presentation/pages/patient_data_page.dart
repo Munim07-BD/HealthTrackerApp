@@ -1,16 +1,20 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/features/patient/presentation/widgets/result_plot.dart';
 
 class PatientDataPage extends StatefulWidget {
   final String mode;
-  const PatientDataPage({super.key, required this.mode});
+  final int? reportId;
+
+  const PatientDataPage({super.key, required this.mode, this.reportId});
   @override
   State<PatientDataPage> createState() => _PatientDataPageState();
 }
 
 class _PatientDataPageState extends State<PatientDataPage> {
   late Future<Map<String, dynamic>> data;
+  bool _extracting = false;
 
   static const _profileFields = [
     _FieldSpec('full_name', 'Full name', Icons.person_outline, required: true, minLength: 2),
@@ -24,10 +28,30 @@ class _PatientDataPageState extends State<PatientDataPage> {
     _FieldSpec('value', 'Value', Icons.numbers, required: true, kind: _FieldKind.number),
     _FieldSpec('unit', 'Unit (e.g. mg/dL)', Icons.straighten, required: true),
     _FieldSpec('test_date', 'Test date', Icons.event_outlined, required: true, kind: _FieldKind.date),
+    _FieldSpec('reference_low', 'Lab reference minimum (optional)', Icons.arrow_downward, kind: _FieldKind.number),
+    _FieldSpec('reference_high', 'Lab reference maximum (optional)', Icons.arrow_upward, kind: _FieldKind.number),
   ];
 
   @override
-  void initState() { super.initState(); reload(); }
+  void initState() {
+    super.initState();
+    reload();
+    _openLinkedReport();
+  }
+
+  @override
+  void didUpdateWidget(covariant PatientDataPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reportId != oldWidget.reportId) _openLinkedReport();
+  }
+
+  void _openLinkedReport() {
+    final reportId = widget.reportId;
+    if (reportId == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) extract(reportId: reportId);
+    });
+  }
   void reload() { data = ApiService.patientRequest(widget.mode == 'profile' ? 'me' : widget.mode == 'history' ? 'history' : 'results'); }
   void refresh() => setState(reload);
 
@@ -39,7 +63,7 @@ class _PatientDataPageState extends State<PatientDataPage> {
     ));
   }
 
-  Future<void> edit(Map<String, dynamic> initial, {bool profile = false}) async {
+  Future<bool> edit(Map<String, dynamic> initial, {bool profile = false}) async {
     final values = await showDialog<Map<String, String>>(
       context: context,
       builder: (_) => _EditDialog(
@@ -55,34 +79,104 @@ class _PatientDataPageState extends State<PatientDataPage> {
             }
           } else {
             body['value'] = double.parse('${body['value']}');
+            for (final key in ['reference_low', 'reference_high']) {
+              if (body[key] != null) body[key] = double.parse('${body[key]}');
+            }
             if (initial['report_id'] != null) body['report_id'] = initial['report_id'];
             await ApiService.patientRequest('results', method: 'POST', body: body);
           }
         },
       ),
     );
-    if (values == null || !mounted) return;
+    if (values == null || !mounted) return false;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(profile ? 'Profile updated.' : 'Result saved.'),
       backgroundColor: Colors.teal,
     ));
     refresh();
+    return true;
   }
 
-  Future<void> extract() async {
+  Future<int?> _chooseReport() async {
+    final patient = await ApiService.getSavedPatient();
+    final id = int.parse('${patient?['id'] ?? patient?['patient_id']}');
+    final reports = await ApiService.getPatientReports(id);
+    if (!mounted) return null;
+    return showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Select a saved report'),
+        children: [
+          for (final report in reports)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, report['id']),
+              child: Text('${report['original_filename']}'),
+            ),
+          if (reports.isEmpty)
+            const Padding(padding: EdgeInsets.all(16), child: Text('Upload a PDF or image on Medical Reports first.')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> extract({int? reportId}) async {
+    if (_extracting) return;
+    setState(() => _extracting = true);
     try {
-      final patient = await ApiService.getSavedPatient();
-      final id = int.parse('${patient?['id'] ?? patient?['patient_id']}');
-      final reports = (await ApiService.getPatientReports(id)).where((r) => r['file_type'] == 'application/pdf').toList();
-      if (!mounted) return;
-      final report = await showDialog<Map<String, dynamic>>(context: context, builder: (ctx) => SimpleDialog(title: const Text('Select text-based PDF'), children: [for (final r in reports) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, r), child: Text('${r['original_filename']}')), if (reports.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('No PDF reports available.'))]));
-      if (report == null || !mounted) return;
-      final result = await ApiService.patientRequest('reports/${report['id']}/extract');
-      if (!mounted) return;
-      final candidates = (result['candidates'] as List).cast<Map<String, dynamic>>();
-      final candidate = await showDialog<Map<String, dynamic>>(context: context, builder: (ctx) => SimpleDialog(title: const Text('Review extracted values'), children: [for (final c in candidates) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, c), child: Text('${c['source']} (page ${c['page']})')), if (candidates.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('No supported values found. Enter results manually.'))]));
-      if (candidate != null && mounted) await edit({...candidate, 'report_id': report['id']});
-    } catch (e) { _showError(e); }
+      final id = reportId ?? await _chooseReport();
+      if (id == null || !mounted) return;
+      final result = await ApiService.patientRequest('reports/$id/extract');
+      final candidates = List<Map<String, dynamic>>.from(result['candidates'] as List);
+      do {
+        if (!mounted) return;
+        final candidate = await showDialog<Map<String, dynamic>>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: const Text('Review extracted values'),
+            children: [
+              for (final value in candidates)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, value),
+                  child: Text('${value['source']} (page ${value['page']})'),
+                ),
+              if (candidates.isEmpty)
+                const Padding(padding: EdgeInsets.all(16), child: Text('No supported values found. You can add results manually.')),
+            ],
+          ),
+        );
+        if (candidate == null || !mounted) return;
+        if (await edit({...candidate, 'report_id': id})) candidates.remove(candidate);
+      } while (candidates.isNotEmpty);
+    } catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _extracting = false);
+    }
+  }
+
+  Widget _alert(Map<String, dynamic> alert) {
+    final specialty = alert['specialty'] as String;
+    final doctors = alert['doctors'] as List;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${alert['test_name']}: ${alert['label']}', style: Theme.of(context).textTheme.titleMedium),
+            for (final rule in alert['rules'] as List) Text('${rule['rule']}: ${rule['detail']}'),
+            const SizedBox(height: 8),
+            Text('Suggested specialty: $specialty'),
+            for (final doctor in doctors) Text('${doctor['full_name']}'),
+            if (doctors.isEmpty) const Text('No verified doctors in this specialty are listed yet.'),
+            TextButton(
+              onPressed: () => context.go(Uri(path: '/sharing', queryParameters: {'specialty': specialty}).toString()),
+              child: Text('Find a $specialty doctor'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _profile(Map<String, dynamic> patient) {
@@ -128,7 +222,53 @@ class _PatientDataPageState extends State<PatientDataPage> {
     if (widget.mode == 'history') return ListView(padding: const EdgeInsets.all(20), children: [TextButton(onPressed: refresh, child: const Text('Refresh')), for (final event in result['events'] as List) Card(child: ListTile(title: Text('${event['kind']}: ${event['title'] ?? ""}'), subtitle: Text('${event['date'] ?? ""}'))), if ((result['events'] as List).isEmpty) const Text('No medical history yet.')]);
     final groups = <String, List<dynamic>>{};
     for (final r in result['results'] as List) { groups.putIfAbsent('${r['test_name']} (${r['unit']})', () => []).add(r); }
-    return ListView(padding: const EdgeInsets.all(20), children: [Wrap(spacing: 8, children: [ElevatedButton(onPressed: () => edit({}), child: const Text('Add result')), ElevatedButton(onPressed: extract, child: const Text('Extract PDF')), TextButton(onPressed: refresh, child: const Text('Refresh'))]), const Text('Verify all values against original reports. Changes are descriptive, not medical advice.'), if (groups.isEmpty) const Text('No confirmed test results yet.'), for (final entry in groups.entries) Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(entry.key, style: Theme.of(context).textTheme.titleLarge), if (entry.value.length > 1) Text('Change: ${((entry.value.last['value'] as num) - (entry.value.first['value'] as num)).toStringAsFixed(2)}'), SizedBox(height: 130, width: double.infinity, child: CustomPaint(painter: ResultPlot(entry.value.map((r) => (r['value'] as num).toDouble()).toList()))), for (final r in entry.value) Text('${r['test_date']}: ${r['value']} ${r['unit']}')])))]);
+    final alerts = List<Map<String, dynamic>>.from(result['alerts'] as List? ?? []);
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Wrap(
+          spacing: 8,
+          children: [
+            ElevatedButton(onPressed: () => edit({}), child: const Text('Add result')),
+            ElevatedButton(
+              onPressed: _extracting ? null : () => extract(),
+              child: Text(_extracting ? 'Reading report…' : 'Extract report'),
+            ),
+            TextButton(onPressed: refresh, child: const Text('Refresh')),
+          ],
+        ),
+        const Text('Verify values and reference limits against the lab report. Alerts describe changes in your saved results.'),
+        if (alerts.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text('Trend alerts', style: Theme.of(context).textTheme.titleLarge),
+          for (final alert in alerts) _alert(alert),
+        ],
+        if (groups.isEmpty) const Text('No confirmed test results yet.'),
+        for (final entry in groups.entries)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(entry.key, style: Theme.of(context).textTheme.titleLarge),
+                  if (entry.value.length > 1)
+                    Text('Change: ${((entry.value.last['value'] as num) - (entry.value.first['value'] as num)).toStringAsFixed(2)}'),
+                  SizedBox(
+                    height: 130,
+                    width: double.infinity,
+                    child: CustomPaint(
+                      painter: ResultPlot(entry.value.map((r) => (r['value'] as num).toDouble()).toList()),
+                    ),
+                  ),
+                  for (final r in entry.value)
+                    Text('${r['test_date']}: ${r['value']} ${r['unit']}'),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
   });
 }
 
@@ -222,7 +362,7 @@ class _EditDialogState extends State<_EditDialog> {
             ? null
             : 'Enter a valid email address.';
       case _FieldKind.number:
-        return double.tryParse(value) == null ? 'Enter a number, e.g. 5.4' : null;
+        return double.tryParse(value)?.isFinite == true ? null : 'Enter a finite number, e.g. 5.4';
       case _FieldKind.date:
         return DateTime.tryParse(value) == null ? 'Pick a date.' : null;
       default:

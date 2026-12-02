@@ -21,6 +21,25 @@ class _AdminAdminsPageState extends State<AdminAdminsPage> {
 
   void _reload() => setState(() => _data = _load());
 
+  Future<void> _review(Map<String, dynamic> admin, String decision) async {
+    final approved = decision == 'approve';
+    final ok = await confirmAction(
+      context,
+      title: '${approved ? 'Approve' : 'Reject'} ${admin['full_name']}?',
+      message: approved
+          ? 'They will be able to sign in to the admin portal.'
+          : 'They will be unable to sign in as an admin.',
+      confirmLabel: approved ? 'Approve' : 'Reject',
+      destructive: !approved,
+    );
+    if (!ok || !mounted) return;
+    await runAdminAction(
+      context,
+      () => ApiService.adminRequest('admins/${admin['id']}/$decision', method: 'POST'),
+      onDone: _reload,
+    );
+  }
+
   Future<void> _add() async {
     final created = await showDialog<bool>(context: context, builder: (_) => const _AddAdminDialog());
     if (created == true && mounted) {
@@ -69,7 +88,7 @@ class _AdminAdminsPageState extends State<AdminAdminsPage> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                FilledButton.icon(
+                if (data['can_review'] == true) FilledButton.icon(
                   onPressed: _add,
                   icon: const Icon(Icons.person_add_alt_1_outlined),
                   label: const Text('Add admin'),
@@ -77,7 +96,23 @@ class _AdminAdminsPageState extends State<AdminAdminsPage> {
               ],
             ),
             const SizedBox(height: 14),
-            for (final admin in admins)
+            for (final admin in admins.where((admin) => admin['registration_status'] == 'pending'))
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.person_add_outlined),
+                  title: Text('${admin['full_name']}'),
+                  subtitle: Text('${admin['email']}\nRegistration awaiting approval'),
+                  trailing: PopupMenuButton<String>(
+                    tooltip: 'Review registration',
+                    onSelected: (decision) => _review(admin, decision),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'approve', child: Text('Approve')),
+                      PopupMenuItem(value: 'reject', child: Text('Reject')),
+                    ],
+                  ),
+                ),
+              ),
+            for (final admin in admins.where((admin) => admin['registration_status'] != 'pending'))
               Card(
                 color: Colors.white,
                 elevation: 0,
@@ -97,8 +132,9 @@ class _AdminAdminsPageState extends State<AdminAdminsPage> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 6,
                     children: [
-                      StatusChip.auto(admin['is_active'] == true ? 'active' : 'inactive'),
-                      if (admin['is_you'] != true)
+                      StatusChip.auto(admin['registration_status'] as String? ??
+                          (admin['is_active'] == true ? 'active' : 'inactive')),
+                      if (admin['is_you'] != true && admin['registration_status'] == null)
                         PopupMenuButton<bool>(
                           tooltip: 'Actions',
                           onSelected: (active) => _setActive(admin, active),

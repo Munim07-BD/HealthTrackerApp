@@ -84,6 +84,7 @@ class StatusChip extends StatelessWidget {
       case 'rising':
       case 'falling':
       case 'sudden change':
+      case 'out of range':
         return Colors.orange.shade800;
       case 'ending':
       case 'pending':
@@ -246,7 +247,9 @@ class _DoctorPickerDialogState extends State<_DoctorPickerDialog> {
   }
 
   void _reload() {
-    setState(() => _results = widget.search(_query.text.trim(), _specialty));
+    setState(() {
+      _results = widget.search(_query.text.trim(), _specialty);
+    });
   }
 
   @override
