@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
@@ -151,16 +152,19 @@ class _ReportsPageState extends State<ReportsPage> {
     setState(() => _uploading = true);
 
     final failed = <_SelectedReport>[];
+    final uploadedIds = <int>[];
 
     final selectedReports = List<_SelectedReport>.from(_selectedFiles);
 
     for (final file in selectedReports) {
       try {
-        await ApiService.uploadPatientReport(
+        final response = await ApiService.uploadPatientReport(
           patientId: patientId,
           fileName: file.name,
           bytes: file.bytes,
         );
+        final reportId = response['report']?['id'];
+        if (reportId is int) uploadedIds.add(reportId);
       } catch (error) {
         failed.add(file);
 
@@ -179,8 +183,13 @@ class _ReportsPageState extends State<ReportsPage> {
     });
 
     await _loadPatientAndReports();
+    if (!mounted) return;
 
     if (failed.isEmpty) {
+      if (uploadedIds.length == 1) {
+        context.go('/trends?report=${uploadedIds.single}');
+        return;
+      }
       _showMessage('Reports uploaded successfully.');
     } else {
       _showMessage('${failed.length} report(s) could not be uploaded.');
@@ -369,9 +378,16 @@ class _ReportsPageState extends State<ReportsPage> {
 
             title: Text(name),
 
-            subtitle: Text(
-              '${_formatSize(report['file_size'])}\n'
-              '${report['created_at'] ?? ''}',
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${_formatSize(report['file_size'])}\n${report['created_at'] ?? ''}'),
+                if (reportId != null)
+                  TextButton(
+                    onPressed: () => context.go('/trends?report=$reportId'),
+                    child: const Text('Review test values'),
+                  ),
+              ],
             ),
 
             isThreeLine: true,

@@ -38,6 +38,12 @@ class DashboardPage extends StatelessWidget {
       route: '/history',
     ),
     _DashboardItem(
+      title: 'Doctor Access',
+      description: 'Share results with doctors and see who viewed them.',
+      icon: Icons.share_outlined,
+      route: '/sharing',
+    ),
+    _DashboardItem(
       title: 'My Profile',
       description: 'Manage your profile.',
       icon: Icons.person_outline,
@@ -100,7 +106,9 @@ class DashboardPage extends StatelessWidget {
                   crossAxisCount: columns,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
-                  mainAxisExtent: 155,
+                  // Taller tiles when the phone's font size setting is larger.
+                  mainAxisExtent:
+                      100 + 55 * MediaQuery.textScalerOf(context).scale(16) / 16,
                 ),
                 itemBuilder: (context, index) {
                   final item = _items[index];
@@ -126,11 +134,15 @@ class DashboardPage extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              item.description,
-                              style: TextStyle(
-                                color: Colors.grey.shade700,
-                                fontSize: 13,
+                            Flexible(
+                              child: Text(
+                                item.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ],

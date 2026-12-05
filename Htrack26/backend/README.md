@@ -103,6 +103,45 @@ docker compose down                   # stop (data kept)
 docker compose down -v                # stop and DELETE the database volume
 ```
 
+## Admin portal
+
+Select **Admin → Register** in the app to create the first admin account. Once an
+admin exists, create additional accounts from **Admin Accounts** in the portal.
+
+You can also create an admin from the project directory. The command prompts for a password.
+
+```bash
+docker compose exec backend python -m app.cli create-admin admin@example.com --name "Site Admin"
+```
+
+For a local backend, run the same command without `docker compose exec backend` from the
+`backend` directory. Then select **Admin** on the app's login page and sign in.
+
+- In **Doctors**, review pending registrations and approve or reject them. Open a doctor's
+  record to set custom prescription access hours or disable prescription access.
+- In **Prescription Access**, set the default hours for doctors without a custom schedule.
+  Each schedule uses its selected time zone. Without a schedule, prescription access is closed.
+- A doctor needs both an active patient grant and an open schedule to view saved prescriptions.
+
+## Doctor accounts
+
+Doctors sign up in the app (role "Doctor") and stay **pending** until an admin approves
+their licence. Until then they can log in but see no patient data. Use the admin portal
+or the following commands to manage verification:
+
+```bash
+docker compose exec backend python -m app.cli list-doctors
+docker compose exec backend python -m app.cli approve-doctor doctor@example.com
+docker compose exec backend python -m app.cli reject-doctor doctor@example.com
+```
+
+Patients choose which tests to share with which verified doctor, for 24 hours, 7 days or
+30 days (`/api/auth/sharing`). Doctors only see patients with an active grant
+(`/api/doctor/...`). A doctor can add a colleague (active straight away, same tests and end
+date) or refer the patient (the patient must approve). Revoking a grant also ends any
+colleague or referral access that came through it. Every view is written to the patient's
+access log (`/api/auth/access-log`).
+
 ## Run locally (API on your machine, Postgres in Docker)
 
 ```bash

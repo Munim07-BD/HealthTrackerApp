@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query, status
 
-from app.controllers.deps import OwnedPatientId, PageQuery, service
+from app.controllers.deps import AdminUser, OwnedPatientId, PageQuery, service
 from app.models.patient import PatientCreate
 from app.services.patient_service import PatientService
 from app.views.patient import PatientView, patient_response
@@ -14,14 +14,17 @@ def create_patient(data: PatientCreate, patients: PatientService = service(Patie
     return patient_response("Patient registered successfully.", patients.create(data))
 
 
+# The patient directory (list, search, edit, deactivate) is for admins only.
+
 @router.get("")
-def list_patients(page: PageQuery, patients: PatientService = service(PatientService)):
+def list_patients(_: AdminUser, page: PageQuery, patients: PatientService = service(PatientService)):
     return paginated("patients", patients.page_active(page.limit, page.offset), PatientView)
 
 
 # Declared before "/{patient_id}" so "search" is not parsed as an id.
 @router.get("/search")
 def search_patients(
+    _: AdminUser,
     page: PageQuery,
     q: str = Query(min_length=1, max_length=120),
     patients: PatientService = service(PatientService),
@@ -43,6 +46,7 @@ def get_patient(patient_id: OwnedPatientId, patients: PatientService = service(P
 
 @router.put("/{patient_id}")
 def update_patient(
+    _: AdminUser,
     patient_id: int,
     data: PatientCreate,
     patients: PatientService = service(PatientService),
@@ -51,6 +55,6 @@ def update_patient(
 
 
 @router.delete("/{patient_id}")
-def deactivate_patient(patient_id: int, patients: PatientService = service(PatientService)):
+def deactivate_patient(_: AdminUser, patient_id: int, patients: PatientService = service(PatientService)):
     patients.deactivate(patient_id)
     return success("Patient deactivated successfully.", patient_id=patient_id)

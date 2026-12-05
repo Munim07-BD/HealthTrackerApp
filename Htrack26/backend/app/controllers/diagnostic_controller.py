@@ -13,7 +13,8 @@ router = APIRouter(prefix="/auth", tags=["Diagnostic Results"])
 
 @router.get("/results")
 def list_results(current: CurrentUser, diagnostics: DiagnosticService = service(DiagnosticService)):
-    return {"results": render_many(DiagnosticResultView, diagnostics.list_for_patient(current.patient_id))}
+    results = diagnostics.list_for_patient(current.patient_id)
+    return {"results": render_many(DiagnosticResultView, results), "alerts": diagnostics.alerts(results)}
 
 
 @router.post("/results")

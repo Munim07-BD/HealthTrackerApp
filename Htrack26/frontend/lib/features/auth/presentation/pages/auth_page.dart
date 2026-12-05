@@ -12,9 +12,17 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   bool isLogin = true;
+  String role = ApiService.rolePatient;
+  bool get isDoctor => role == ApiService.roleDoctor;
+  bool get isAdmin => role == ApiService.roleAdmin;
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   bool isSubmitting = false;
+
+  // Used if the backend can't be reached for the list.
+  static const _fallbackSpecialties = ['General medicine', 'Other'];
+  List<String> specialties = _fallbackSpecialties;
+  String? specialty;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -22,8 +30,17 @@ class _AuthPageState extends State<AuthPage> {
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _patientCodeController = TextEditingController();
+  final _licenceController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    ApiService.getSpecialties().then((list) {
+      if (mounted && list.isNotEmpty) setState(() => specialties = list);
+    }).catchError((_) {});
+  }
 
   @override
   void dispose() {
@@ -31,9 +48,99 @@ class _AuthPageState extends State<AuthPage> {
     _emailController.dispose();
     _phoneController.dispose();
     _patientCodeController.dispose();
+    _licenceController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitDoctor() async {
+    if (isLogin) {
+      final response = await ApiService.loginDoctor(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      await ApiService.saveSession(response);
+      if (!mounted) return;
+      final doctor = response['doctor'] is Map ? response['doctor'] as Map : {};
+      final verified = doctor['verification_status'] == 'approved';
+      _showMessage(
+        verified
+            ? 'Welcome, ${doctor['full_name'] ?? 'Doctor'}!'
+            : 'Your account is still being verified.',
+      );
+      if (!context.mounted) return;
+      context.go('/doctor');
+      return;
+    }
+
+    await ApiService.registerDoctorAccount(
+      fullName: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      phone: _phoneController.text.trim(),
+      specialty: specialty!,
+      licenceNumber: _licenceController.text.trim(),
+      password: _passwordController.text,
+    );
+    if (!mounted) return;
+
+    setState(() {
+      isLogin = true;
+      _passwordController.clear();
+      _confirmPasswordController.clear();
+      obscurePassword = true;
+      obscureConfirmPassword = true;
+    });
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Doctor account created'),
+        content: Text(
+          'An admin will verify your licence before you can see any patient data.\n\n'
+          'You can log in now with ${_emailController.text.trim()} to check your status.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Continue to login'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submitAdmin() async {
+    if (!isLogin) {
+      final response = await ApiService.registerAdmin(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        isLogin = true;
+        _passwordController.clear();
+        _confirmPasswordController.clear();
+        obscurePassword = true;
+        obscureConfirmPassword = true;
+      });
+      _showMessage(response['pending'] == true
+          ? 'Registration submitted. You can sign in after the first admin approves it.'
+          : 'Admin account created. You can now sign in.');
+      return;
+    }
+    final response = await ApiService.loginAdmin(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+    await ApiService.saveSession(response);
+    if (!mounted) return;
+    final admin = response['admin'] is Map ? response['admin'] as Map : {};
+    _showMessage('Welcome, ${admin['full_name'] ?? 'Admin'}!');
+    if (!context.mounted) return;
+    context.go('/admin');
   }
 
   void _showMessage(String message, {bool isError = false}) {
@@ -59,7 +166,11 @@ class _AuthPageState extends State<AuthPage> {
     setState(() => isSubmitting = true);
 
     try {
-      if (isLogin) {
+      if (isAdmin) {
+        await _submitAdmin();
+      } else if (isDoctor) {
+        await _submitDoctor();
+      } else if (isLogin) {
         final response = await ApiService.loginPatient(
           patientCode: _patientCodeController.text.trim(),
           password: _passwordController.text,
@@ -220,6 +331,39 @@ class _AuthPageState extends State<AuthPage> {
     _formKey.currentState?.reset();
   }
 
+  void _changeRole(String newRole) {
+    if (isSubmitting) return;
+    setState(() {
+      role = newRole;
+    });
+    _formKey.currentState?.reset();
+  }
+
+  String? _validateEmail(String? value, {required bool required}) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return required ? 'Email address is required.' : null;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
+  String get _subtitle {
+    if (isAdmin) {
+      return isLogin
+          ? 'Admin portal. Sign in with your admin email.'
+          : 'Create an admin account. After the first account, registrations require approval.';
+    }
+    if (isLogin) {
+      return isDoctor
+          ? 'Doctor portal. Sign in with your email.'
+          : 'Welcome back. Sign in to your account.';
+    }
+    return isDoctor
+        ? 'Create your doctor account. Doctors are verified before they can see any data.'
+        : 'Create your patient account.';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -260,16 +404,49 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          isLogin
-                              ? 'Welcome back. Sign in to your account.'
-                              : 'Create your patient account.',
+                          _subtitle,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.grey.shade700,
                             fontSize: 14,
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 24),
+
+                        Text(
+                          'I am a',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SegmentedButton<String>(
+                          direction: Axis.vertical,
+                          segments: const [
+                            ButtonSegment(
+                              value: ApiService.rolePatient,
+                              label: Text('Patient'),
+                              icon: Icon(Icons.person_outline),
+                            ),
+                            ButtonSegment(
+                              value: ApiService.roleDoctor,
+                              label: Text('Doctor'),
+                              icon: Icon(Icons.medical_services_outlined),
+                            ),
+                            ButtonSegment(
+                              value: ApiService.roleAdmin,
+                              label: Text('Admin'),
+                              icon: Icon(Icons.admin_panel_settings_outlined),
+                            ),
+                          ],
+                          selected: {role},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (selection) {
+                            _changeRole(selection.first);
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
                         SegmentedButton<bool>(
                           segments: const [
@@ -302,33 +479,73 @@ class _AuthPageState extends State<AuthPage> {
                           const SizedBox(height: 16),
                           _field(
                             controller: _emailController,
-                            label: 'Email address (optional)',
+                            label: isDoctor || isAdmin
+                                ? 'Email address'
+                                : 'Email address (optional)',
                             icon: Icons.email_outlined,
                             keyboardType: TextInputType.emailAddress,
-                            validator: (value) {
-                              if (value != null &&
-                                  value.trim().isNotEmpty &&
-                                  !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                      .hasMatch(value.trim())) {
-                                return 'Enter a valid email address.';
-                              }
-                              return null;
-                            },
+                            validator: (value) =>
+                                _validateEmail(value, required: isDoctor || isAdmin),
                           ),
                           const SizedBox(height: 16),
-                          _field(
-                            controller: _phoneController,
-                            label: 'Phone number (optional)',
-                            icon: Icons.phone_outlined,
-                            keyboardType: TextInputType.phone,
-                          ),
+                          if (!isAdmin)
+                            _field(
+                              controller: _phoneController,
+                              label: 'Phone number (optional)',
+                              icon: Icons.phone_outlined,
+                              keyboardType: TextInputType.phone,
+                            ),
                           const SizedBox(height: 16),
+                          if (isDoctor) ...[
+                            DropdownButtonFormField<String>(
+                              initialValue: specialty,
+                              isExpanded: true,
+                              decoration: _decoration(
+                                'Specialty',
+                                Icons.local_hospital_outlined,
+                              ),
+                              items: [
+                                for (final s in specialties)
+                                  DropdownMenuItem(value: s, child: Text(s)),
+                              ],
+                              validator: (value) => value == null
+                                  ? 'Choose your specialty.'
+                                  : null,
+                              onChanged: isSubmitting
+                                  ? null
+                                  : (value) =>
+                                      setState(() => specialty = value),
+                            ),
+                            const SizedBox(height: 16),
+                            _field(
+                              controller: _licenceController,
+                              label: 'Medical licence number',
+                              icon: Icons.verified_outlined,
+                              validator: (value) {
+                                if ((value?.trim().length ?? 0) < 3) {
+                                  return 'Enter your licence number.';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                         ],
 
-                        if (isLogin)
+                        if (isLogin && (isDoctor || isAdmin))
+                          _field(
+                            controller: _emailController,
+                            label: 'Email address',
+                            icon: Icons.email_outlined,
+                            keyboardType: TextInputType.emailAddress,
+                            validator: (value) =>
+                                _validateEmail(value, required: true),
+                          ),
+
+                        if (isLogin && !isDoctor && !isAdmin)
                           _field(
                             controller: _patientCodeController,
-                            label: 'Patient ID',
+                            label: 'Patient ID (e.g. HT26-01)',
                             icon: Icons.badge_outlined,
                             validator: (value) =>
                                 _required(value, 'Patient ID'),
@@ -429,17 +646,18 @@ class _AuthPageState extends State<AuthPage> {
 
                         const SizedBox(height: 16),
 
-                        TextButton(
-                          onPressed: isSubmitting
-                              ? null
-                              : () => _changeMode(!isLogin),
-                          child: Text(
-                            isLogin
-                                ? 'New patient? Create an account'
-                                : 'Already registered? Login',
-                            style: const TextStyle(color: Colors.teal),
+                        if (!isAdmin)
+                          TextButton(
+                            onPressed: isSubmitting
+                                ? null
+                                : () => _changeMode(!isLogin),
+                            child: Text(
+                              isLogin
+                                  ? 'New ${isDoctor ? 'doctor' : 'patient'}? Create an account'
+                                  : 'Already registered? Login',
+                              style: const TextStyle(color: Colors.teal),
+                            ),
                           ),
-                        ),
 
                         const SizedBox(height: 8),
                         Text(
