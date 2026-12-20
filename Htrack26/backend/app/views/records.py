@@ -40,6 +40,7 @@ class DiagnosticResultView(ViewModel):
     patient_id: int
     report_id: int | None
     test_name: str
+    reported_name: str | None = None
     value: float
     unit: str
     test_date: date

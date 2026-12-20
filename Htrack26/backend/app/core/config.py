@@ -46,6 +46,21 @@ class Settings(BaseSettings):
     # Time zone suggested for doctors' prescription access hours (IANA name).
     default_timezone: str = "Asia/Dhaka"
 
+    # AES-256 key (base64) for uploaded report files. When unset, a key is
+    # generated once and kept in the upload folder. Generate one with:
+    #   python -c "from app.core.file_crypto import generate_key; print(generate_key())"
+    file_encryption_key: str | None = None
+
+    # The version of the terms everyone must agree to before using the app.
+    # Change it (and the text in the app) to ask everyone to agree again.
+    terms_version: str = "1"
+
+    # Brute-force protection: failed logins and password checks allowed per
+    # account and address before further attempts are refused for a while.
+    rate_limits_enabled: bool = True
+    max_failed_logins: int = 10
+    failed_login_window_minutes: int = 15
+
     @model_validator(mode="after")
     def require_db_password(self):
         if not self.database_url and not self.postgres_password:

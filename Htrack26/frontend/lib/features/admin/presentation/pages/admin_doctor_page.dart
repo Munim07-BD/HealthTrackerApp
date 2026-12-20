@@ -9,7 +9,7 @@ import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
 /// One doctor: review their licence, approve/reject/suspend, and set when they
-/// may open patients' prescriptions.
+/// may open patients' prescriptions and medical reports.
 class AdminDoctorPage extends StatefulWidget {
   final int doctorId;
 
@@ -111,6 +111,23 @@ class _AdminDoctorPageState extends State<AdminDoctorPage> {
     if (note != null) await _post('reactivate', note: note);
   }
 
+  Future<void> _delete(Map<String, dynamic> doctor) async {
+    final confirmed = await confirmPermanentDelete(
+      context,
+      title: 'Delete ${Fmt.doctorName(doctor)}?',
+      message: 'This permanently deletes the doctor account with their private notes, '
+          'notifications and access hours. Every patient\'s sharing with them ends, '
+          'including colleagues and referrals they added, and those patients see this in their access log. '
+          'Patients\' own records are not affected. To stop them temporarily, suspend the account instead.',
+    );
+    if (!confirmed || !mounted) return;
+    await runAdminAction(
+      context,
+      () => ApiService.adminRequest(_path, method: 'DELETE'),
+      onDone: () => context.go('/admin/doctors'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AsyncBody<(Map<String, dynamic>, TimezoneCatalog)>(
@@ -190,6 +207,12 @@ class _AdminDoctorPageState extends State<AdminDoctorPage> {
                     icon: const Icon(Icons.play_circle_outline),
                     label: const Text('Reactivate account'),
                   ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+                  onPressed: () => _delete(doctor),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: const Text('Delete account'),
+                ),
               ],
             ),
             const SectionLabel('Account'),
@@ -224,12 +247,12 @@ class _AdminDoctorPageState extends State<AdminDoctorPage> {
                 ),
               ],
             ),
-            const SectionLabel('Prescription access hours'),
+            const SectionLabel('Prescription and report access'),
             if (status != 'approved')
               const Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: HintText(
-                  'This doctor is not approved and active, so they cannot open prescriptions '
+                  'This doctor is not approved and active, so they cannot open prescriptions or reports '
                   'whatever the hours. You can still prepare their hours now.',
                   icon: Icons.info_outline,
                 ),
@@ -244,8 +267,6 @@ class _AdminDoctorPageState extends State<AdminDoctorPage> {
               zones: zones,
               onChanged: _reload,
             ),
-            const SectionLabel('Admin activity for this doctor'),
-            ActivityCard(mapList(data['activity']), emptyText: 'No admin actions yet.'),
           ],
         );
       },
@@ -342,7 +363,7 @@ class _HoursSectionState extends State<_HoursSection> {
                     defaults.hasHours
                         ? 'Every doctor without their own hours follows these. '
                             'Changing them affects all those doctors.'
-                        : 'Doctors following the default cannot open prescriptions until you set default hours.',
+                        : 'Doctors following the default cannot open prescriptions or reports until you set default hours.',
                   ),
                   const SizedBox(height: 12),
                   Wrap(

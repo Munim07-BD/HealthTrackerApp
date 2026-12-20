@@ -1,0 +1,2 @@
+# Local backup copies: large (model weights) and may contain .env secrets.
+Htrack26_backups/

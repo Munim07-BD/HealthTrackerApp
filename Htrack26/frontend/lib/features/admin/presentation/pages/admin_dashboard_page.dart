@@ -7,7 +7,7 @@ import 'package:htrack26/features/admin/presentation/widgets/admin_widgets.dart'
 import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
-/// Admin home: what needs attention, key numbers and recent admin activity.
+/// Admin home: what needs attention and key numbers.
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
 
@@ -54,7 +54,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         final access = Map<String, dynamic>.from(data['prescription_access'] as Map);
         final defaultHours = AccessHours.from(access['default']);
         final pending = mapList(data['pending_doctors']);
-        final activity = mapList(data['recent_activity']);
 
         return RefreshIndicator(
           onRefresh: () async {
@@ -119,7 +118,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   ),
                 ],
               ),
-              const SectionLabel('Prescription access'),
+              const SectionLabel('Prescription and report access'),
               Card(
                 color: Colors.white,
                 elevation: 0,
@@ -131,14 +130,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     children: [
                       Text(
                         '${access['doctors_open_now']} of ${access['approved_doctors']} approved doctors '
-                        'can open prescriptions right now',
+                        'can open prescriptions or reports right now',
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         defaultHours.hasHours
                             ? 'Default hours: ${defaultHours.summary}'
-                            : 'No default hours set: only doctors with their own hours can open prescriptions.',
+                            : 'No default hours set: only doctors with their own hours can open prescriptions or reports.',
                         style: TextStyle(color: Colors.grey.shade800),
                       ),
                       Text(
@@ -196,16 +195,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   onPressed: () => context.go('/admin/doctors?status=pending'),
                   child: const Text('See all waiting doctors'),
                 ),
-              Row(
-                children: [
-                  const Expanded(child: SectionLabel('Recent admin activity')),
-                  TextButton(
-                    onPressed: () => context.go('/admin/activity'),
-                    child: const Text('View all'),
-                  ),
-                ],
-              ),
-              ActivityCard(activity),
             ],
           ),
         );

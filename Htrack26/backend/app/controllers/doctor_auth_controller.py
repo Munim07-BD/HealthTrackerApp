@@ -1,9 +1,10 @@
 """Doctor accounts: register (pending verification), log in, current doctor, log out."""
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
 from app.controllers.deps import Credentials, CurrentDoctorUser, service
 from app.core.exceptions import UnauthorizedError
+from app.core.rate_limit import guarded_login
 from app.models.doctor import SPECIALTIES, DoctorAccountCreate, DoctorLogin
 from app.services.doctor_auth_service import DoctorAuthService
 from app.views.doctor import current_doctor_view, doctor_login_view, doctor_response
@@ -26,8 +27,8 @@ def register(data: DoctorAccountCreate, auth: DoctorAuthService = service(Doctor
 
 
 @router.post("/login")
-def login(data: DoctorLogin, auth: DoctorAuthService = service(DoctorAuthService)):
-    return doctor_login_view(auth.login(data))
+def login(request: Request, data: DoctorLogin, auth: DoctorAuthService = service(DoctorAuthService)):
+    return doctor_login_view(guarded_login(request, "doctor", data.email, lambda: auth.login(data)))
 
 
 @router.get("/me")

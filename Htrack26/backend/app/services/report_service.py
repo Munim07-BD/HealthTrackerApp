@@ -1,6 +1,9 @@
 import uuid
 from pathlib import Path
 
+from sqlalchemy import delete
+
+from app.core import file_crypto
 from app.core.config import settings
 from app.core.exceptions import (
     BadRequestError,
@@ -9,7 +12,7 @@ from app.core.exceptions import (
     PayloadTooLargeError,
     ensure_found,
 )
-from app.entities import MedicalReport
+from app.entities import DiagnosticResult, MedicalReport
 from app.repositories.record_repositories import MedicalReportRepository
 from app.services.record_service import PatientRecordService
 
@@ -79,6 +82,39 @@ class ReportService(PatientRecordService):
             raise NotFoundError("The report file is missing from storage.")
         return path
 
+    def delete(self, patient_id: int, report_id: int) -> int:
+        """Delete one of the patient's reports, its stored file and the values read from it.
+
+        Returns how many saved values were removed with it.
+        """
+        report = self.get_owned(patient_id, report_id)
+        removed = self.db.execute(
+            delete(DiagnosticResult).where(
+                DiagnosticResult.patient_id == patient_id,
+                DiagnosticResult.report_id == report.id,
+            )
+        ).rowcount
+        path = (settings.upload_dir / report.stored_filename).resolve()
+        self.db.delete(report)
+        self.db.commit()
+        # The row is gone first, so a failed unlink never leaves a report without its file.
+        if path.is_relative_to(settings.upload_dir.resolve()):
+            path.unlink(missing_ok=True)
+        return removed
+
+    def stored_paths(self, patient_id: int) -> list[Path]:
+        """Every stored report file of one patient (used when the account is deleted)."""
+        upload_root = settings.upload_dir.resolve()
+        paths = [(upload_root / report.stored_filename).resolve() for report in self.records.all_by_patient(patient_id)]
+        return [path for path in paths if path.is_relative_to(upload_root)]
+
+    def read_content(self, report: MedicalReport) -> bytes:
+        """The report's original bytes, decrypted."""
+        try:
+            return file_crypto.read_file(self.file_path(report))
+        except file_crypto.FileDecryptionError as error:
+            raise InternalError(str(error)) from error
+
     def _store(
         self, patient_id: int, original_filename: str, extension: str, file_type: str, content: bytes
     ) -> MedicalReport:
@@ -86,8 +122,7 @@ class ReportService(PatientRecordService):
         stored_filename = f"{uuid.uuid4().hex}{extension}"
         path = settings.upload_dir / stored_filename
         try:
-            with path.open("xb") as destination:
-                destination.write(content)
+            file_crypto.write_new_file(path, content)  # encrypted at rest
             return self.records.save(
                 MedicalReport(
                     patient_id=patient_id,

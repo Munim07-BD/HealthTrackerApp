@@ -49,7 +49,7 @@ class CurrentAdmin(BaseModel):
     """The authenticated admin attached to a request."""
 
     admin_id: int
-    expires_at: datetime
+    expires_at: datetime | None = None  # None: the login never expires
     full_name: str
     email: str
 
@@ -82,9 +82,14 @@ class AccessWindowIn(RequestModel):
 
 
 class ScheduleUpdate(RequestModel):
-    """Weekly hours in which doctors may open patients' prescriptions."""
+    """Weekly hours in which doctors may open patients' prescriptions and/or medical reports.
+
+    Older clients send only ``enabled``: it then stands for prescription access.
+    """
 
     enabled: bool = True
+    prescriptions: bool | None = None
+    reports: bool = False
     timezone: str = Field(min_length=1, max_length=64)
     windows: list[AccessWindowIn] = Field(default_factory=list, max_length=70)
 
@@ -97,8 +102,11 @@ class ScheduleUpdate(RequestModel):
 
     @model_validator(mode="after")
     def check_windows(self) -> "ScheduleUpdate":
+        if self.prescriptions is None:
+            self.prescriptions = self.enabled
+        self.enabled = self.prescriptions or self.reports
         if self.enabled and not self.windows:
-            raise ValueError("Add at least one time window, or turn prescription access off.")
+            raise ValueError("Add at least one time window, or turn off both prescription and report access.")
         # Raises ValueError (shown as a 422) for bad times or overlaps.
         normalize_windows([w.model_dump() for w in self.windows])
         return self

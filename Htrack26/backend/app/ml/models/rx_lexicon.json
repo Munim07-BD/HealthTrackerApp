@@ -1,0 +1,7895 @@
+{
+ "source": "Doctor's Handwritten Prescription BD dataset + RxHandBD",
+ "medicines": [
+  {
+   "name": "5% dns",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "A-Flux",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "A-fun",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aaxius",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Abasaglar",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Abicon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "abicon max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "AC PR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ace",
+   "generic": "Paracetamol",
+   "samples": 64
+  },
+  {
+   "name": "Ace Power",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Ace XR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Acemox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aceta",
+   "generic": "Paracetamol",
+   "samples": 60
+  },
+  {
+   "name": "Acliz Plus",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "acron",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Actilac",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Actrafid",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Actrapid",
+   "generic": null,
+   "samples": 15
+  },
+  {
+   "name": "Adora",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Adovas",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "aeropen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "afix",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Afrin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Airmont",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aislof max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "alafix",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "Alanol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alatol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alatrof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alatrol",
+   "generic": "Cetirizine Hydrochloride",
+   "samples": 61
+  },
+  {
+   "name": "Alben",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Albumin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "albutein",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alcef",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Alcet",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Alect",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alfane",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Alfix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "algecal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Algend",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Algin",
+   "generic": null,
+   "samples": 78
+  },
+  {
+   "name": "Algin Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Algin Sorg",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "alix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Allcaron",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Allyglot",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Almex tab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alolrol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ALOS",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Alrin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ambrox",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Ambroy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "amdocal",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "amdoral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Amikacin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Amilin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Amino Plm",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aminosol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Amitip",
+   "generic": null,
+   "samples": 17
+  },
+  {
+   "name": "Amlip",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Amlocal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Amlrocaf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Amodis",
+   "generic": "Metronidazole",
+   "samples": 60
+  },
+  {
+   "name": "Anadol",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Analac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ancor 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "aneobex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anfree",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anfrocef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anfuye",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Angilock",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anitip",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Anlin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anodof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anodol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ansef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anset",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ansilou",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Anstouit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ansulin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Antazol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Anustat",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Aorifip",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Apeclo",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "apedra sr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Apeelo",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "apuldon",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Aristovil-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aristovit",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Aristovit -B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aristovit-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Arlila",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Arlin",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Arnitip",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Aropen",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Aropens",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Arsiloca",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "arth",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Arth A Max",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Arth An",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Arth ATS",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Arth-A Max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "artica",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ascobex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ascoson",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Asthma",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Asynta",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Asynta max",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "atlin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Atoz",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Atozen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Atrizin",
+   "generic": "Cetirizine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "Auolac",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Autazol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Avloclav",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Avolac",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "avolu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Axim",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Axim CV",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Aximcy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Axodin",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "axon",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Ayim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Az",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "Azibact",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Azinel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Azinil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Azithrocin",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "Azosite",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Azyth",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "B. 50 forte",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "B126",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bacaid",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "Backtone",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "Baclofen",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "Baclon",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "Bacmax",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "bactrocin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bactrosin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Baemax",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Barbit",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Barmax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bartrocin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Baumax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "becobion",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Beconal",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Beklo",
+   "generic": "Baclofen",
+   "samples": 72
+  },
+  {
+   "name": "Beklo 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ben A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "bengel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Best Fresh",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "betaloc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bex 10",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bexitrol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bexter",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bextwfiluy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bicozin",
+   "generic": "Vitamin B Complex + Zinc",
+   "samples": 62
+  },
+  {
+   "name": "Bilan",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Bilau",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Bilau 20",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilaxe",
+   "generic": null,
+   "samples": 25
+  },
+  {
+   "name": "Bildent",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilfast",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bilfastl",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilista",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Billi",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Biloxe",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bilozin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Biltant",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Biltin",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Biltin 20",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Biocal-Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bionic",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Biscor",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Biscor 5",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Biscor max",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bislol",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Bislol 5",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bisnen2.5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bisoren",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Bisoren 5",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bizoran",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "blomen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Blood",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "BONID",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Brain.V",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Bredicon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Brezofil",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Brezofil 200",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Brodil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Brodin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bromen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bron Gel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "BRON GVEL",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "BRON WASFI",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Bron Wash",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Broxolite",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "budicort",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Bukof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cabergol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cabetool",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cabretol cr",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Caficid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cafixim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "calacef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Calamine",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Calbo",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Calbo D",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Calbo-D",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Calbon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Calboral",
+   "generic": null,
+   "samples": 39
+  },
+  {
+   "name": "Calboral D",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "Calboral Dx",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Calboral-D",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Calboral-DX",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Calborul-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "calcor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Calcor-D",
+   "generic": null,
+   "samples": 39
+  },
+  {
+   "name": "Calcor-Dx",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Callin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Calnor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Canazole",
+   "generic": "Fluconazole",
+   "samples": 60
+  },
+  {
+   "name": "candifast",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Candinil",
+   "generic": "Fluconazole",
+   "samples": 60
+  },
+  {
+   "name": "Canficid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cantilid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "cap. Dexilend",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cap. ESONEX",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Esprazo",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "cap. Ferix-v",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Flugal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cap. Foldin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Folzim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Folzin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Fzsprazo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cap. Maxpro",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cap. zif",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cap.Fusprazo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Caprodycin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Capsule",
+   "generic": null,
+   "samples": 45
+  },
+  {
+   "name": "Carbimazofe",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Carticare",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Carulcal D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Carva",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cavinton",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "CBC",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "ceevit",
+   "generic": null,
+   "samples": 51
+  },
+  {
+   "name": "Cef-3",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cef-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cefaclav",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Cefaxine",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cefazid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cefim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cefin-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cefixim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cefixime",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Cefofi Plus Sw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cefotil",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Cefotil Plus",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Cefrid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ceftadixime",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ceftazidime",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Ceftriaxone",
+   "generic": null,
+   "samples": 56
+  },
+  {
+   "name": "Ceftron",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cefuroxime",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Cefuroximee",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "celebrex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cetaclav",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cetinol forte",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cetisoft",
+   "generic": "Cetirizine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "Cewfilid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cfe Maxfee",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cheort-Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cidex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cifaclav",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cildip",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "Cildip 10",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cildip 5",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cildnp",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cinamycin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cinaron",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cinaron Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ciponaal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ciprox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Clacef",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "clarin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "clavusef",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Clavusef sw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Clavutil",
+   "generic": null,
+   "samples": 24
+  },
+  {
+   "name": "clexane",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "clindacin",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "clindamycin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Clofenal",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "clonapex",
+   "generic": null,
+   "samples": 20
+  },
+  {
+   "name": "Clopid",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Colistin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "collagen-d",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Combicid",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Comet",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Comficid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Comlricid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Comprid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Conaz",
+   "generic": "Fluconazole",
+   "samples": 60
+  },
+  {
+   "name": "Conit XR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Conit-XR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cor algen-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cora DX",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cora Dx vitr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Coragen-D",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Coragu-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coral cal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coral cal d",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coral rd",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coral-dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Coralcal",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Coralcalry",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Coraleal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Coralex DX",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Coralgue D",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "corox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cortan",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Corulcal-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "cosec",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Costan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cotnim",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Cotrim",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Cotson",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Cowficid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "coxe",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cp Dexter",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cratuftzr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Creston",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Cridip 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "criptin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "CRP",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Cyclorox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "D Cap",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "D-cap",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "D-cop",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "D-Rise",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Dancel",
+   "generic": "Ketoconazole (Shampoo)",
+   "samples": 60
+  },
+  {
+   "name": "DDR",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "DDR 30",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "DDR-Bomg",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Decoral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Defalin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Defcalivo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Deflacort",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "deflaxen",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Defzacort 6",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Deixil",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Deixl",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dekalin",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Delanix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delcalen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfian",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfmz",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Delfmz 30",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfnj",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfraf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfrnz",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfroz",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Delfrz",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Delfxz",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "demelon",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Demoxiclav",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Denixil",
+   "generic": "Clonazepam",
+   "samples": 71
+  },
+  {
+   "name": "Denoxidov",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "denvar",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Derolon",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Deromax estam",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Desfviz",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Deslong",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Deslor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Desolon",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Detfacavt",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Detfacf",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Deuxil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "deviry",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Devixi",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Devixil",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Devixil 0.5",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Devoci(uer)",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexa",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Dexamethason",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexcin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexfacar",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexila",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Dexilend",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Dexin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexlor",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Dexnaaf",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Dexnaat",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexnaof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "dextac",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Dextal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexter",
+   "generic": null,
+   "samples": 100
+  },
+  {
+   "name": "Dexter 30",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dexter 60",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Dexter.60",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dezlo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dia-K",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Diabetic",
+   "generic": null,
+   "samples": 15
+  },
+  {
+   "name": "Diaryl",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "dicaltrol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Diet",
+   "generic": null,
+   "samples": 95
+  },
+  {
+   "name": "Diflu",
+   "generic": "Fluconazole",
+   "samples": 60
+  },
+  {
+   "name": "Dilalyof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dimex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dinafex",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "Dinovo",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Disopan",
+   "generic": "Clonazepam",
+   "samples": 62
+  },
+  {
+   "name": "dmiden",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "docopa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Docopc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Domin",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Dominos",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Don A",
+   "generic": null,
+   "samples": 24
+  },
+  {
+   "name": "Don- A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Don-A",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Dopecgut",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dophylin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Dophyllin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Dophyllinc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Doxicap",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Doximax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Doximev",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Doxiva",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Doxoven",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "doxva",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Doxycap",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Drexy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "drise",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Drop",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Dueblock 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "dulox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Duloxen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Duoblock",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Duracef",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Duralax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "E-cap",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "E-gel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "E-gel 200Iu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "E-vit",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Ecerhimu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ECG",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Econate",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ecosprin",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Ecosprin Plus",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Ecoxib",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Edeloss",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Efedio",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Efodio",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Eggcal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Eggcot",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Elija",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Elodep",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Elodep 5",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Elosfiv plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Emazid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Emep",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Emetid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Emezrd",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "emi-xit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Emistat",
+   "generic": null,
+   "samples": 67
+  },
+  {
+   "name": "emixef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Emjard",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Emlidus",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Empofi",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Emprelina",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Endever",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Endurex",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Enjard",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ENQ",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Entecavir",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "epitra",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "ERP",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Es",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esahil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Escilex",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Escolex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esipram",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Eslilex",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Eslilex 5",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "esmax",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Esobest Mups",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esohil",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Esomand",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esomax",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "esomix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esonix",
+   "generic": "Esomeprazole",
+   "samples": 62
+  },
+  {
+   "name": "Esoral",
+   "generic": "Esomeprazole",
+   "samples": 62
+  },
+  {
+   "name": "Esotid",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Esotid Mups(zx)",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esotil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Esover",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Esprazo",
+   "generic": null,
+   "samples": 24
+  },
+  {
+   "name": "Esprozo",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Estes",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Estes 300",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Etizin",
+   "generic": "Cetirizine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "etorac",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Etorix",
+   "generic": null,
+   "samples": 17
+  },
+  {
+   "name": "Exeptim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Exium",
+   "generic": "Esomeprazole",
+   "samples": 63
+  },
+  {
+   "name": "Exium Mups",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Exlilex 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Eyium",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Eylox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ezylife",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ezytake",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "f lubre",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Faenor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Famolack",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Farofew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "faropen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Faropew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Farpev",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fasid Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fasopen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fatisol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Febun",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Febusful",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Febustat",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "feeviu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "femotol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Fenadin",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 71
+  },
+  {
+   "name": "Fenafir",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "fenisen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fenix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fenix-V",
+   "generic": null,
+   "samples": 21
+  },
+  {
+   "name": "Fenodin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fensiv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fentizol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Ferix-V",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "Feropen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ferti-Q",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Feryx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Festam gel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Feufiv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Feup",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Feursilal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Feusiv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "fevaliv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fexit",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Fexo",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 77
+  },
+  {
+   "name": "Fexo 120",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "fexocon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fexofast",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 69
+  },
+  {
+   "name": "Fexofenadine",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Fexofenadinee",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Fexolet M",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "figfimef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "filmef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Filmet",
+   "generic": "Metronidazole",
+   "samples": 72
+  },
+  {
+   "name": "filnet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Filofer",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Filoter",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Filwef",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Filwef Gold",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "fimix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fimoxyclav",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Fimoxyl",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "finix",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Fixal",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 62
+  },
+  {
+   "name": "fixalrt",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fixcef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fixcef Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fixcel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fixgul",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "fixgut",
+   "generic": null,
+   "samples": 18
+  },
+  {
+   "name": "Fixgut 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fixocard",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "flacol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flamex",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Flamfix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flamyd",
+   "generic": "Metronidazole",
+   "samples": 67
+  },
+  {
+   "name": "Flayd",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fleme max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "flemex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flemex Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flemorif",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flenex Dew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flexi",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Flexibac",
+   "generic": "Baclofen",
+   "samples": 61
+  },
+  {
+   "name": "Flexilax",
+   "generic": "Baclofen",
+   "samples": 60
+  },
+  {
+   "name": "Flexinor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flubex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Fluclox",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Flucloxacillin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Flucloxin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Fluelox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flugal",
+   "generic": "Fluconazole",
+   "samples": 80
+  },
+  {
+   "name": "Flugat",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Fluma",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "flurif",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Flux",
+   "generic": null,
+   "samples": 17
+  },
+  {
+   "name": "Flv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Folison",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Folita 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "folive",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Follison",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Folzin",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Folzin-Cl",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "FONA",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fossical D",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Fougest",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "fpeimcore",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Frabex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fremit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Frenxil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Frenxit",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "frframf 40",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Frulac",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Frulae",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fuclav",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "fun cream",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fungidal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Furocef",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Furoclav",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "furonaaf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Furotil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Furotil Plus",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Fusid",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Fusil Plm",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fxsid Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Fylox",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "fzsprazo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "G-pethidne",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "gaba p",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gagwol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Garcon",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "gascon",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "gasnil",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "gaviflux",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "gavilac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gavinaaf",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Gavisus",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Gavitfep",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gavitfx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gefapix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "geolan",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Geotoenol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Geoton",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Geotrenol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Gerfon",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Gerhinal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gerlon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Germicord",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Geslon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gestin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gestirenol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Geston",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gestrenol",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "Ginoba",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Gintabac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Gintex",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "glanine",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Glarine",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Glasin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Glicid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "glinta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Glymed",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Glymfa",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Glyset vita",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Glysup",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Glyxan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Greemox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Greenox",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "GTN",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "halconf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "halconl Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "halcorl",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "hallornl Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "hansol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Hartman",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hastaol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hemofir FZ",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hemofix",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "hepamore",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hepanor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hepeximin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Heranor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hermoquf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "herpex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hexinor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "hici",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "high",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "histacin",
+   "generic": null,
+   "samples": 35
+  },
+  {
+   "name": "histal",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Histat",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Histol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hot Compression",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "HPR DS",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "hulilax 24",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "hutilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Hydronix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ibuprofen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Imipenem",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Inderal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Inderen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indever",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Indever 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indever 20",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indever f",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indevex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indiver",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indo",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Indooref",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Indover 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "inj",
+   "generic": null,
+   "samples": 25
+  },
+  {
+   "name": "Injection",
+   "generic": null,
+   "samples": 78
+  },
+  {
+   "name": "Insulin R",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Inxo-A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Iracet",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Itogut",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Itokine",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Itokine 50",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Itoklav 50",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Itolcive 80",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Itrahil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Itralul SB",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Joint Relif Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "K-flam",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "K-flex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "K-one",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "K2cal",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Kacin",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Kalcoral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Kallonl Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Kalorl Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Katomor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Kefuclav",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Keto",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ketocon",
+   "generic": "Ketoconazole (Shampoo)",
+   "samples": 60
+  },
+  {
+   "name": "ketoflax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ketoral",
+   "generic": "Ketoconazole (Tablet)",
+   "samples": 60
+  },
+  {
+   "name": "Ketorolac",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "Ketotab",
+   "generic": "Ketoconazole (Tablet)",
+   "samples": 60
+  },
+  {
+   "name": "Ketozol",
+   "generic": "Ketoconazole (Shampoo)",
+   "samples": 60
+  },
+  {
+   "name": "Kibac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Kinate",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Kindial-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "kindical D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Klabid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Klobid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Knee joints",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lacfu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lacto",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Lactomone",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lactomore",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Lactu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lanolin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lanso max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lansomax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lantus",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Lasix",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "latilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "LBP following",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Learxir",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lecor",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Lelox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Leptic",
+   "generic": "Clonazepam",
+   "samples": 60
+  },
+  {
+   "name": "Lerozol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Lestarin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Levofloxacin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Levothyroxine",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Levox",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "liberts",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Libidex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "libott",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Libott-S JR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lifanta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ligazid",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Limbix",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Limtab",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "linatab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Linatin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Linax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "linax plus",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Lindac",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "linux plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lipicon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Liprolin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "liquid",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Liquid to soft",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lnfilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "loba-g",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Lopiren",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Losectil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Losita",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Loxodol",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Lubilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lubilay",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lubilex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lubilox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lucan-R",
+   "generic": "Fluconazole",
+   "samples": 60
+  },
+  {
+   "name": "lufilox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lullonl Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lulrilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lumana plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Luminus",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Lumona",
+   "generic": "Montelukast Sodium",
+   "samples": 61
+  },
+  {
+   "name": "lutilax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lutilax 24",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lwfilex 24",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Lyric",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "lytex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "M-Kast",
+   "generic": "Montelukast Sodium",
+   "samples": 62
+  },
+  {
+   "name": "m-lucas",
+   "generic": null,
+   "samples": 23
+  },
+  {
+   "name": "m-lucas 10",
+   "generic": null,
+   "samples": 24
+  },
+  {
+   "name": "M.kant",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Macrobac",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "magni",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Malucan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Maopuotuel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "matima",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Matina",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Max dol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Max Pro",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "maxdol",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Maxigam E/D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Maxima",
+   "generic": "Esomeprazole",
+   "samples": 69
+  },
+  {
+   "name": "Maxirra",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Maxpro",
+   "generic": "Esomeprazole",
+   "samples": 75
+  },
+  {
+   "name": "maxrin",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Maxrin D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Maxsulin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Maxsulin R",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Maxuline-R",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mecol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Mecor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Medi Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Medragust",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Medroxy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "mefanide",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Meffo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "mefhomof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "megaba",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Megulol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Melhomofsw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Melpred",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "menofemin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Menoral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "menoril",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Merdin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Merdir",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Merincal-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "merocil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "meropen",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Meropenem",
+   "generic": null,
+   "samples": 27
+  },
+  {
+   "name": "merrobe",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Merthomol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mervan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mervax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Merven-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mesacol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "metaconil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Metaomol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Methicap",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "methomol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Methox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Metro",
+   "generic": "Metronidazole",
+   "samples": 70
+  },
+  {
+   "name": "Metronidazole",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Metsina",
+   "generic": "Metronidazole",
+   "samples": 60
+  },
+  {
+   "name": "meur",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mexpro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Micoral gel",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Microcef",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Microgcofi",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "microges",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Microgest",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Microgurt",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Microsegt",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "mig",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Mig 2.5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "migo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "milam",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Minnate",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "miraba",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "mirata",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Mitpr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Mixit",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "mofigut",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Momvit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Monas",
+   "generic": "Montelukast Sodium",
+   "samples": 74
+  },
+  {
+   "name": "Monas 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "monfast",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Montair",
+   "generic": "Montelukast Sodium",
+   "samples": 62
+  },
+  {
+   "name": "Montelm",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Montelon",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Montelukast",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Montene",
+   "generic": "Montelukast Sodium",
+   "samples": 81
+  },
+  {
+   "name": "Montex",
+   "generic": "Montelukast Sodium",
+   "samples": 60
+  },
+  {
+   "name": "Montinex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Montrlon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Morphin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Motigut",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Moumcaze",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "mouthwash",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Movafllfj",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "moxibac",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Moxigram",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "moxilin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "mucolyt",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Mups",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Myolax",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "myosit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "myotax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "N-Itepa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "N-Max",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "N-MAX SO",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nabu",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nabu pain",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nabumef",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nabumet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nacl",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Nafro A plm",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Nafro A plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nafumef",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nalbun",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Nalbun - 2",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nalbun 2",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "nalbun-1",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "nalbun-2",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nalbun-2.1",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nalbun-Z",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "nalepsin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Namefan 750",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Namefon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nameton",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Napa",
+   "generic": "Paracetamol",
+   "samples": 210
+  },
+  {
+   "name": "Napa Extend",
+   "generic": "Paracetamol",
+   "samples": 62
+  },
+  {
+   "name": "Napa extra",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Napa one",
+   "generic": null,
+   "samples": 17
+  },
+  {
+   "name": "Napa Rapid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Naporx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "napro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Napronex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Naprosin Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Naprosyn Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Naprox",
+   "generic": null,
+   "samples": 16
+  },
+  {
+   "name": "Naprox plus",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Naproxen",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Napryn",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Napxon",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Nasal",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Natumef",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Navilum",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ncotion",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nebanol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "nebulization",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "neclufe",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "neelufh",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neemoxew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nenvopex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neobion",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neopem",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neopenem",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neptor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "nerrion",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neruopex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nervion",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Nervoprx",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Neso",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nesotem",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neugalin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neumig",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neuming",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neuro",
+   "generic": null,
+   "samples": 21
+  },
+  {
+   "name": "Neuro 0.5mg",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neuro A Plw Sw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neuro B",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Neuro-B",
+   "generic": null,
+   "samples": 69
+  },
+  {
+   "name": "Neurobest",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neurocet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neurolin",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "Neurolin 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neurolin 25",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neurolin CR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neurou",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Neuroxen",
+   "generic": null,
+   "samples": 46
+  },
+  {
+   "name": "Neuvoxew",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Newoxew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nexc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nexcap",
+   "generic": "Esomeprazole",
+   "samples": 60
+  },
+  {
+   "name": "Nexcital",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nexe",
+   "generic": null,
+   "samples": 103
+  },
+  {
+   "name": "nexe mups",
+   "generic": null,
+   "samples": 31
+  },
+  {
+   "name": "nexe mvs",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nexe-mups",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Nexemig",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Nexmig 2.5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nexpro",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Nexum",
+   "generic": "Esomeprazole",
+   "samples": 110
+  },
+  {
+   "name": "Nexum Mups",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Nexum Mups 20",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Nexum-mups",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nidazyl",
+   "generic": "Metronidazole",
+   "samples": 60
+  },
+  {
+   "name": "Nidipine SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nifin SR",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Nimens",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nimifete",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "nintoin sr",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Niobcard Rtd",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nislofs",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nitr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nitro-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nitrocontive",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nitrofur",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nizoder",
+   "generic": "Ketoconazole (Cream)",
+   "samples": 60
+  },
+  {
+   "name": "Nonum",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Nopxon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Norestin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Norim D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Norium",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Norium 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Normal",
+   "generic": null,
+   "samples": 33
+  },
+  {
+   "name": "normanal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Normant",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Normeivo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Normen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Normens",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Norsol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Nortum",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "noswua",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "noswvc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Novelin lite",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Novelon Lite",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "novonil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Novotrif",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Novotril",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Nucef-cv",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Nufrifil Cold",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nufvw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nufw",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "Nuhw",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "nuloc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nulrifil Golf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nurnal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nutridex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "nutrifil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Nuvifer",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Nystat",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "o2 inhalation",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Ocef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Oclazid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ocof",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Odmon",
+   "generic": "Montelukast Sodium",
+   "samples": 60
+  },
+  {
+   "name": "Ofran",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "ointment",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Omastin",
+   "generic": "Fluconazole",
+   "samples": 61
+  },
+  {
+   "name": "Omep",
+   "generic": null,
+   "samples": 25
+  },
+  {
+   "name": "Omeprazole",
+   "generic": null,
+   "samples": 104
+  },
+  {
+   "name": "Ometid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Omidon",
+   "generic": null,
+   "samples": 20
+  },
+  {
+   "name": "omira",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Onacal-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "onaseron",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Optimax",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "optimox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Opton",
+   "generic": "Esomeprazole",
+   "samples": 60
+  },
+  {
+   "name": "Oricef",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Orinou-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ornopain",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Orofer",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "osec",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ossica",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "ostalal Cex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ostocal",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Othera",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Ovit-A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "oxycol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "p/c",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Pain at calf",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Pair",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Palonron",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Paloven",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Paloxi",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "palpitation",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pama Serg",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Panaseng",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Panied",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pantonix",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Paracetamol",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "pase",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Pauion",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "paveset",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "pel. Desolan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Peli. Derolon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pelverin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Peridon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Periodontitis",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pethidine",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "PG",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Phauolid Soaf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Phenocid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "phylopen",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Phylopen-Ds",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pirulin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Plagnin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Plagrin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "plaqriw plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pli 50",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ponsal",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Povifep",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Povital",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "PPI",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Precabil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "prechery",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pregan",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "pregmo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pregmos",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "prelics CR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "premac",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Prestal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Prestel",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Prindof",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Pripmmf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Priten",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Prnzofress",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pro Gio",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "probio",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Profen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Profenid Gel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Profenid Gell",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Profinex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Profrauof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "progest",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Progut",
+   "generic": "Esomeprazole",
+   "samples": 61
+  },
+  {
+   "name": "Proindof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Proliv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "prolix",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "prompton",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Pronex",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Pronex Mups",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "propenta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "prosesf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "protein",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Protio",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Provair",
+   "generic": "Montelukast Sodium",
+   "samples": 60
+  },
+  {
+   "name": "Purifen",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "purisal",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Purtisol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Qtof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Quiet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Quridew",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Radifil",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "radiflex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Radiflex rafid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Raditil",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Raditril",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rafiflo 8",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rafino Forte",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ralee",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ralripus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rasiflep",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rasiflex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "ratinol",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Ratinol Forte",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ratnol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Raufitfup plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rausiflex Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ravliflex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "rbc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "RBS",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Rcef-Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rebe",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "rechnol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Reconil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "rectinol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Reef-Dx",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Reefcal-Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Reelife",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Reelifr",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Regler",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Regular",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Relaxo",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Relenfn",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "relenten",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "relentus",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Relvis",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Remac",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Remmo",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "renal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Renova",
+   "generic": "Paracetamol",
+   "samples": 68
+  },
+  {
+   "name": "Renova XR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rephaston",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "replastw",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Reserux-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Reset",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Resfazit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Resitfex plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Respazit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Retinol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Reto",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revarol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revatol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revere",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revert",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "revesf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revital",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Revocit",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Rex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Rexlife",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rexrisx-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rezco",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rhinil",
+   "generic": "Cetirizine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "Rhinomist",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ribojovef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ribosore",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rifagut",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Ritch",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 60
+  },
+  {
+   "name": "Rivarox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Rivo",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Rivotril",
+   "generic": "Clonazepam",
+   "samples": 72
+  },
+  {
+   "name": "Rivyox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Robac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "roclav",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Rodiflex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rofip",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Rofixim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "rofnp",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rofuclav",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rohie",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rohuf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rolac",
+   "generic": null,
+   "samples": 49
+  },
+  {
+   "name": "Rolae",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rolip",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Romycin",
+   "generic": "Azithromycin Dihydrate (Ophthalmic)",
+   "samples": 60
+  },
+  {
+   "name": "Ronem",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ropitor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rosetn",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Roseton",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rostil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rosu",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Rosu 10",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Rosuva",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Rosuva 5",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "rosv",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Roswva 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "roswva 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rotalac",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Rotinaf fote",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Roxadex",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Roxim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Roxtal XP",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rozita",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rozith",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "RTV",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Ruchigold",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Rudi 120",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ruotinl",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rupa",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Rupadin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "RUPIN",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Rynuxo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Salost",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Salost Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sanbin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sandin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sardopa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "sckoria",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Scluprud",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Scryel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Seclo",
+   "generic": null,
+   "samples": 9
+  },
+  {
+   "name": "Secrin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sedil",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Sefr",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sefra",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Seko",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Seko Polem",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sekodex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sekorin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Sergel",
+   "generic": "Esomeprazole",
+   "samples": 73
+  },
+  {
+   "name": "Seruh Mups",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Setra",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Sidobac",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Sindala",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "sodibar",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sofbian",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Solon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "solupred",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "soluprud",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Specbac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sperm Core",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Spilac",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Spilac F",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sponocid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Stemetil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sucsef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Sup. Apelz",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "supp",
+   "generic": null,
+   "samples": 18
+  },
+  {
+   "name": "Suppository",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Supra-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Suzyme",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Svcset",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syndopa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Synogen",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "syp",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Syp Asyntamax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syp Cortam",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syp Deslor",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syp xyril",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syp. urisef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Syrup",
+   "generic": null,
+   "samples": 34
+  },
+  {
+   "name": "T-Cef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "t-mahon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "t-mycin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "tab",
+   "generic": null,
+   "samples": 31
+  },
+  {
+   "name": "Tab Cordca",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Algin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Tab. Amitip",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Amitip 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. ANADOL",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Anth",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Arislovit-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Beklo",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Calbo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Calboral",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Tab. Calboral-Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Calcor-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. CEEVIX",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. cifotil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. cifotil plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. clacido",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Deap",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Don A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Don-A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Epitra",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Esotid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Etorx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Flamex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Galoa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Geofoenil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Maxiwa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Maxpro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Menoral",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Naprosyn Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Naprox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Neobean",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Neuro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Neuro-B",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Neuro.B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Nexum",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tab. Normen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Normens",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "TAB. OUOCM-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "TAB. PENOULY",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Rupa",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab. Xinc-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab.Aristovif-3",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab.calboral",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab.Don-A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tab.Neuro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tablet",
+   "generic": null,
+   "samples": 146
+  },
+  {
+   "name": "Tajenta",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "tal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tamen",
+   "generic": "Paracetamol",
+   "samples": 60
+  },
+  {
+   "name": "Tarlica",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "tas",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tazid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Altaxc",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Anginta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Calboral-D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Defrol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Mccol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. N- Max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tb. Torax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "telcard",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Telecordip plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Telfast",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 61
+  },
+  {
+   "name": "Telfro max",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Telmacal",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Telmiaip",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Telmicard",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Telmidip",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Telmiva",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Telmivas",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Telmocal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Temlonil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "temo",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tendonil",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tenocab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Terbi max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Terbia",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Terbikill",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Termitan",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tersilla-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Terxilla-SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tesfro max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tevox 500",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Texfro max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "texit",
+   "generic": null,
+   "samples": 41
+  },
+  {
+   "name": "Thyrox",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Tiginor",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Tigover",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Timptin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tmiptin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tnaxyl",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tnplwpln",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "toco",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "todef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Todet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Todol",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Tofen",
+   "generic": null,
+   "samples": 8
+  },
+  {
+   "name": "Tojenta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tomdolin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "tomy",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tonlino",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Top",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Topmate",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Toradolin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Toramax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Toramex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Toramex 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Torat",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "torax",
+   "generic": null,
+   "samples": 30
+  },
+  {
+   "name": "Torex",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Torix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tory",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tosou 50",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "toxit",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "TPC",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Traxy 500",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Traxyl",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "TRD Coutine",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "TRD Couture",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Trerox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Trevox",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Tridosil",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "Triject",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Trilock",
+   "generic": "Montelukast Sodium",
+   "samples": 64
+  },
+  {
+   "name": "Trilock 10",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Triolon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Triptin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Trizon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Trocar SR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "trodolin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Troxyf",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "trum-3",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Trypt",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tryptim",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Tryptin",
+   "generic": null,
+   "samples": 13
+  },
+  {
+   "name": "Tryptin Plus",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Turboclav",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Tuspel",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Tyclav",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Ubi Core",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "ubicore E",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ucof",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "ucrafate",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Uful Dx",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ulfix",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "uliv",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "uliv 1",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "uliv 150",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "uliv150",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ultrox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Unatin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "unbery",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Unomax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Uric Acid",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "uriset",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Ursocol",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Utifos",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Utromeg",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "v-cal-2",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "V-plex",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Valex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Valex CR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Valic CR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "valix CR",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vancomycin",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "vaptam",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vasco",
+   "generic": null,
+   "samples": 14
+  },
+  {
+   "name": "vaxitet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vbi care",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Velcal",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vergon",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "vergun",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "verqon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vibrenta",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vidamef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vifas",
+   "generic": "Fexofenadine Hydrochloride",
+   "samples": 61
+  },
+  {
+   "name": "vigfimef",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "vigfimet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "viglimef",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "viglimet",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "vigorex",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "vigorex 50",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vigorey",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vildamef",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "Vildamet",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Vineet",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "viodin",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "viscxywgxne",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "visel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "viset",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "visnon",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vitabin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vitabion",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "vofifew qel",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Voligel",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Voligel Max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Voligel.Max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Volinac",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "volirac max",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Voltalin",
+   "generic": null,
+   "samples": 81
+  },
+  {
+   "name": "Voltalin -D",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Voltalin Syrup",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vonacab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vonocab",
+   "generic": null,
+   "samples": 19
+  },
+  {
+   "name": "Vonorab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vorifast",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Vorinox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "vorirox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "voxbone",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "vurocare S R",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "wfiCore",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Wfolil plm",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Wiflex",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "windel plus",
+   "generic": null,
+   "samples": 11
+  },
+  {
+   "name": "x-dol",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "X-fen",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "X-ray",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "X-ray C/S",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xamic",
+   "generic": null,
+   "samples": 4
+  },
+  {
+   "name": "Xanna",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xanra",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Xinc",
+   "generic": null,
+   "samples": 15
+  },
+  {
+   "name": "xinc b",
+   "generic": null,
+   "samples": 52
+  },
+  {
+   "name": "Xinc-B",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Xiva",
+   "generic": null,
+   "samples": 5
+  },
+  {
+   "name": "Xolpro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xone-B",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xrlpro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xyflo",
+   "generic": null,
+   "samples": 10
+  },
+  {
+   "name": "Xylin",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xylio",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Xyril",
+   "generic": null,
+   "samples": 12
+  },
+  {
+   "name": "xyrl 10",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Yonocab",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zenup",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "zerup",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zesup",
+   "generic": null,
+   "samples": 6
+  },
+  {
+   "name": "zif-ci",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zimax",
+   "generic": null,
+   "samples": 15
+  },
+  {
+   "name": "Zinax",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "zinc b",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zit A",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zithrin",
+   "generic": "Azithromycin Dihydrate",
+   "samples": 60
+  },
+  {
+   "name": "zithrox",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Zo-mups",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zo.mups 20",
+   "generic": null,
+   "samples": 7
+  },
+  {
+   "name": "Zodep",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zolfin",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zolhivm 5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zolivox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zollium",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zollium 0.5",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zovia",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zovic Gold",
+   "generic": null,
+   "samples": 2
+  },
+  {
+   "name": "Zox",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zymat Pro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zymef",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zymef Pro",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zymef-Pro",
+   "generic": null,
+   "samples": 1
+  },
+  {
+   "name": "Zymet",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zymet Pro",
+   "generic": null,
+   "samples": 3
+  },
+  {
+   "name": "Zymetpro",
+   "generic": null,
+   "samples": 1
+  }
+ ]
+}

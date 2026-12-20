@@ -1,8 +1,10 @@
 """Admin portal: admin accounts, doctor verification, prescription access hours, patients."""
 
 from datetime import datetime, timezone
+from io import BytesIO
 
 import pytest
+from PIL import Image
 
 from app.cli import main as cli
 from app.services.access_hours import describe, normalize_windows, open_state
@@ -121,10 +123,15 @@ def test_self_registration_creates_only_the_first_admin(client, tmp_path, monkey
         "password": "test-password",
     }
     path = "/api/admin/auth/register"
-    assert client.post(path, json=payload).status_code == 201
-    assert client.post(path, json={**payload, "email": "second@htrack26.test"}).status_code == 403
+    first = client.post(path, json=payload)
+    assert first.status_code == 201 and first.json()["pending"] is False
+    # Later sign-ups are queued for the first admin's approval and cannot log in yet.
+    second = client.post(path, json={**payload, "email": "second@htrack26.test"})
+    assert second.status_code == 201 and second.json()["pending"] is True
     login = {key: payload[key] for key in ("email", "password")}
     assert client.post("/api/admin/auth/login", json=login).status_code == 200
+    pending_login = {**login, "email": "second@htrack26.test"}
+    assert client.post("/api/admin/auth/login", json=pending_login).status_code == 403
 
 
 def test_manage_admin_accounts(client, admin_headers):
@@ -226,14 +233,12 @@ def test_doctor_verification_flow(client, admin_headers):
     assert _doctor_login(client, "review@clinic.test").status_code == 200
 
     detail = client.get(f"/api/admin/doctors/{doctor_id}", headers=admin_headers).json()
-    actions = [entry["action"] for entry in detail["activity"]]
-    for action in ("doctor_rejected", "doctor_review_reopened", "doctor_approved", "doctor_suspended", "doctor_reactivated"):
-        assert action in actions
+    assert "activity" not in detail
     assert detail["stats"] == {"active_patients": 0, "notes_written": 0, "referrals_sent": 0}
     assert client.get("/api/admin/doctors/999999", headers=admin_headers).status_code == 404
 
-    log = client.get("/api/admin/activity", headers=admin_headers, params={"target": "doctor"}).json()
-    assert log["total_entries"] >= 5 and all(e["target_type"] == "doctor" for e in log["entries"])
+    # The separate Activity Log page was removed.
+    assert client.get("/api/admin/activity", headers=admin_headers).status_code == 404
 
 
 # --- prescription access hours --------------------------------------------------------
@@ -296,7 +301,7 @@ def test_prescription_access_hours(client, admin_headers):
     assert body["prescriptions"][0]["prescription_details"] == "Metformin 500mg twice daily"
     assert body["prescription_access"]["open_now"] is True
     overview = client.get(f"/api/doctor/patients/{pid}", headers=doctor).json()
-    assert overview["prescription_access"]["summary"] == "Every day, all day (Asia/Dhaka)"
+    assert overview["prescription_access"]["summary"] == "Prescriptions only: Every day, all day (Asia/Dhaka)"
     log = client.get("/api/auth/access-log", headers=patient_headers).json()["entries"]
     assert any(entry["message"] == "Dr. Hours viewed your prescriptions." for entry in log)
     # Still only for patients who shared with this doctor.
@@ -311,7 +316,7 @@ def test_prescription_access_hours(client, admin_headers):
     # 4) Turned off for this doctor: closed even though the hours cover now.
     client.put(url, headers=admin_headers, json={"enabled": False, "timezone": "UTC", "windows": ALL_WEEK})
     closed = client.get(f"/api/doctor/patients/{pid}/prescriptions", headers=doctor)
-    assert closed.status_code == 403 and "turned off" in closed.json()["detail"]
+    assert closed.status_code == 403 and "not given your account access" in closed.json()["detail"]
 
     # 5) Back to the default (closed now), and the default can't be "cleared" twice.
     assert client.delete(url, headers=admin_headers).json()["prescription_access"]["source"] == "default"
@@ -324,10 +329,75 @@ def test_prescription_access_hours(client, admin_headers):
     client.post(f"/api/auth/sharing/{grant_id}/revoke", headers=patient_headers)
     assert client.get(f"/api/doctor/patients/{pid}/prescriptions", headers=doctor).status_code == 403
 
-    actions = [e["action"] for e in client.get(f"/api/admin/doctors/{doctor_id}", headers=admin_headers).json()["activity"]]
-    assert "prescription_hours_set" in actions and "prescription_hours_default" in actions
     assert client.delete("/api/admin/prescription-access/default", headers=admin_headers).status_code == 200
     assert client.delete("/api/admin/prescription-access/default", headers=admin_headers).status_code == 400
+
+
+def test_admin_gives_medical_report_access(client, admin_headers):
+    doctor_id = _register_doctor(client, "reports@clinic.test", "Dr. Reports")
+    assert client.post(f"/api/admin/doctors/{doctor_id}/approve", headers=admin_headers).status_code == 200
+    doctor = _bearer(_doctor_login(client, "reports@clinic.test"))
+    patient, patient_headers = _patient(client, "Report Patient")
+    pid = patient["id"]
+    png = BytesIO()
+    Image.new("RGB", (40, 40), "white").save(png, format="PNG")
+    uploaded = client.post(f"/api/patients/{pid}/reports", headers=patient_headers,
+                           files={"file": ("cbc.png", png.getvalue(), "image/png")})
+    assert uploaded.status_code == 200, uploaded.text
+    report_id = uploaded.json()["report"]["id"]
+    client.post("/api/auth/results", headers=patient_headers,
+                json={"test_name": "Glucose", "value": 101, "unit": "mg/dL", "test_date": "2026-11-01"})
+    assert client.post("/api/auth/sharing", headers=patient_headers,
+                       json={"doctor_id": doctor_id, "test_names": ["Glucose"], "duration_days": 7}).status_code == 201
+    url = f"/api/admin/doctors/{doctor_id}/prescription-access"
+    reports_url = f"/api/doctor/patients/{pid}/reports"
+
+    # Old-style schedule (prescriptions only): reports stay closed.
+    client.put(url, headers=admin_headers, json={"timezone": "UTC", "windows": ALL_WEEK})
+    closed = client.get(reports_url, headers=doctor)
+    assert closed.status_code == 403 and "medical reports" in closed.json()["detail"]
+    assert client.get(f"/api/doctor/patients/{pid}/prescriptions", headers=doctor).status_code == 200
+
+    # Both: reports listed and the file opens; both views are logged for the patient.
+    saved = client.put(url, headers=admin_headers,
+                       json={"prescriptions": True, "reports": True, "timezone": "UTC", "windows": ALL_WEEK})
+    access = saved.json()["prescription_access"]
+    assert (access["prescriptions"], access["reports"]) == (True, True)
+    assert access["summary"].startswith("Prescriptions and reports:")
+    listed = client.get(reports_url, headers=doctor)
+    assert listed.status_code == 200, listed.text
+    assert [r["original_filename"] for r in listed.json()["reports"]] == ["cbc.png"]
+    assert listed.json()["report_access"]["open_now"] is True
+    file = client.get(f"{reports_url}/{report_id}/view", headers=doctor)
+    assert file.status_code == 200 and file.headers["content-type"] == "image/png"
+    assert file.content == png.getvalue()
+    log = [e["message"] for e in client.get("/api/auth/access-log", headers=patient_headers).json()["entries"]]
+    assert "Dr. Reports opened your report cbc.png." in log
+    mine = client.get("/api/doctor/prescription-access", headers=doctor).json()["prescription_access"]
+    assert mine["open_now"] is True and mine["report_access"]["open_now"] is True
+
+    # Reports only: prescriptions close.
+    client.put(url, headers=admin_headers,
+               json={"prescriptions": False, "reports": True, "timezone": "UTC", "windows": ALL_WEEK})
+    assert client.get(reports_url, headers=doctor).status_code == 200
+    assert client.get(f"/api/doctor/patients/{pid}/prescriptions", headers=doctor).status_code == 403
+
+    # Neither needs no hours, and everything is closed.
+    off = client.put(url, headers=admin_headers, json={"prescriptions": False, "reports": False, "timezone": "UTC"})
+    assert off.status_code == 200 and off.json()["prescription_access"]["enabled"] is False
+    assert client.get(reports_url, headers=doctor).status_code == 403
+    # Hours that are closed right now keep reports closed too.
+    client.put(url, headers=admin_headers,
+               json={"reports": True, "timezone": "UTC", "windows": _closed_today_windows()})
+    assert client.get(f"{reports_url}/{report_id}/view", headers=doctor).status_code == 403
+
+    # Only reports of patients who shared with this doctor, and only while they do.
+    client.put(url, headers=admin_headers, json={"reports": True, "timezone": "UTC", "windows": ALL_WEEK})
+    other, other_headers = _patient(client, "Not Shared")
+    assert client.get(f"/api/doctor/patients/{other['id']}/reports", headers=doctor).status_code == 403
+    grant_id = client.get("/api/auth/sharing", headers=patient_headers).json()["active"][0]["id"]
+    client.post(f"/api/auth/sharing/{grant_id}/revoke", headers=patient_headers)
+    assert client.get(f"{reports_url}/{report_id}/view", headers=doctor).status_code == 403
 
 
 # --- patients -------------------------------------------------------------------------
@@ -356,5 +426,74 @@ def test_patient_management(client, admin_headers):
     assert client.post(f"/api/admin/patients/{pid}/reactivate", headers=admin_headers).status_code == 200
     login = client.post("/api/auth/login", json={"patient_code": patient["patient_code"], "password": "patientpass1"})
     assert login.status_code == 200
-    actions = [e["action"] for e in client.get(f"/api/admin/patients/{pid}", headers=admin_headers).json()["activity"]]
-    assert actions[:2] == ["patient_reactivated", "patient_deactivated"]
+    assert "activity" not in client.get(f"/api/admin/patients/{pid}", headers=admin_headers).json()
+
+
+def test_admin_permanently_deletes_doctor_and_patient_accounts(client, admin_headers):
+    a_id = _register_doctor(client, "delete-a@clinic.test", "Dr. Gone Soon", specialty="Endocrinology")
+    b_id = _register_doctor(client, "delete-b@clinic.test", "Dr. Stays Here", specialty="Nephrology")
+    for doctor_id in (a_id, b_id):
+        assert client.post(f"/api/admin/doctors/{doctor_id}/approve", headers=admin_headers).status_code == 200
+    a = _bearer(_doctor_login(client, "delete-a@clinic.test"))
+    b = _bearer(_doctor_login(client, "delete-b@clinic.test"))
+    patient, patient_headers = _patient(client, "Patient To Delete")
+    pid = patient["id"]
+    client.post("/api/auth/results", headers=patient_headers,
+                json={"test_name": "Glucose", "value": 101, "unit": "mg/dL", "test_date": "2026-11-01"})
+    assert client.post("/api/auth/sharing", headers=patient_headers,
+                       json={"doctor_id": a_id, "test_names": ["Glucose"], "duration_days": 7}).status_code == 201
+    assert client.post(f"/api/doctor/patients/{pid}/colleagues", headers=a, json={"doctor_id": b_id}).status_code == 201
+    assert client.post(f"/api/doctor/patients/{pid}/notes", headers=a,
+                       json={"test_name": "Glucose", "note": "Private"}).status_code == 201
+    assert client.get(f"/api/doctor/patients/{pid}", headers=b).status_code == 200
+
+    # Deleting a doctor: gone, logged out, and the colleague they brought in loses access too.
+    deleted = client.delete(f"/api/admin/doctors/{a_id}", headers=admin_headers)
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json()["patients_notified"] == 1
+    assert client.get("/api/doctor/auth/me", headers=a).status_code == 401
+    assert _doctor_login(client, "delete-a@clinic.test").status_code == 401
+    assert client.get(f"/api/admin/doctors/{a_id}", headers=admin_headers).status_code == 404
+    assert client.delete(f"/api/admin/doctors/{a_id}", headers=admin_headers).status_code == 404
+    assert client.get(f"/api/doctor/patients/{pid}", headers=b).status_code == 403
+    log = client.get("/api/auth/access-log", headers=patient_headers).json()["entries"]
+    assert any("Dr. Gone Soon" in e["message"] and "deleted by an admin" in e["message"] for e in log)
+    # The patient's own records stay.
+    assert len(client.get("/api/auth/results", headers=patient_headers).json()["results"]) == 1
+
+    # Deleting a patient: the account and everything in it.
+    deleted = client.delete(f"/api/admin/patients/{pid}", headers=admin_headers)
+    assert deleted.status_code == 200 and "Patient To Delete" in deleted.json()["message"]
+    assert client.get("/api/auth/me", headers=patient_headers).status_code == 401
+    login = client.post("/api/auth/login", json={"patient_code": patient["patient_code"], "password": "patientpass1"})
+    assert login.status_code == 401
+    assert client.get(f"/api/admin/patients/{pid}", headers=admin_headers).status_code == 404
+    assert client.delete(f"/api/admin/patients/{pid}", headers=admin_headers).status_code == 404
+
+    # Only admins can delete accounts.
+    assert client.delete(f"/api/admin/doctors/{b_id}", headers=b).status_code in (401, 403)
+
+
+def test_admin_logins_never_expire(client, admin_headers):
+    login = client.post("/api/admin/auth/login", json={"email": "root@htrack26.test", "password": "adminpass1"})
+    assert login.status_code == 200 and login.json()["expires_at"] is None
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert client.get("/api/admin/auth/me", headers=headers).json()["admin"]["expires_at"] is None
+    # Logging out still ends the session.
+    assert client.post("/api/admin/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/admin/auth/me", headers=headers).status_code == 401
+
+
+def test_patient_and_doctor_logins_never_expire(client, admin_headers):
+    _register_doctor(client, "forever@clinic.test", "Dr. Forever")
+    login = _doctor_login(client, "forever@clinic.test")
+    assert login.status_code == 200 and login.json()["expires_at"] is None
+    doctor = _bearer(login)
+    assert client.get("/api/doctor/auth/me", headers=doctor).status_code == 200
+    assert client.post("/api/doctor/auth/logout", headers=doctor).status_code == 200
+    assert client.get("/api/doctor/auth/me", headers=doctor).status_code == 401
+
+    patient = client.post("/api/auth/register", json={"full_name": "Forever Patient", "password": "patientpass1"}).json()["patient"]
+    login = client.post("/api/auth/login", json={"patient_code": patient["patient_code"], "password": "patientpass1"})
+    assert login.status_code == 200 and login.json()["expires_at"] is None
+    assert client.get("/api/auth/me", headers=_bearer(login)).status_code == 200

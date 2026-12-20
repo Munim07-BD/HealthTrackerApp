@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/core/utils/formatters.dart';
-import 'package:htrack26/features/patient/presentation/widgets/result_plot.dart';
+import 'package:htrack26/shared/widgets/lab_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
 /// Screen 25: one shared test over time, the trend rules that fired, private notes.
@@ -23,6 +23,7 @@ class DoctorTestPage extends StatefulWidget {
 class _DoctorTestPageState extends State<DoctorTestPage> {
   final _note = TextEditingController();
   bool _saving = false;
+  int? _deletingNoteId;
   late Future<Map<String, dynamic>> _detail;
 
   @override
@@ -60,6 +61,38 @@ class _DoctorTestPageState extends State<DoctorTestPage> {
       if (mounted) showSnack(context, Fmt.errorText(e), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _deleteNote(Map<String, dynamic> note) async {
+    final id = int.tryParse('${note['id']}');
+    if (id == null || _deletingNoteId != null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this note?'),
+        content: const Text('This permanently deletes your private note.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _deletingNoteId = id);
+    try {
+      await ApiService.doctorRequest('notes/$id', method: 'DELETE');
+      if (!mounted) return;
+      showSnack(context, 'Note deleted.');
+      _reload();
+    } catch (e) {
+      if (mounted) showSnack(context, Fmt.errorText(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _deletingNoteId = null);
     }
   }
 
@@ -126,15 +159,18 @@ class _DoctorTestPageState extends State<DoctorTestPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 160,
-                      width: double.infinity,
-                      child: CustomPaint(
-                        painter: ResultPlot(
-                          results.map((r) => (r['value'] as num).toDouble()).toList(),
+                    if (results.isNotEmpty)
+                      SizedBox(
+                        height: 220,
+                        width: double.infinity,
+                        child: LabChart(
+                          series: LabSeries(
+                            name: widget.testName,
+                            unit: '${results.last['unit']}',
+                            readings: [for (final r in results) LabReading.fromResult(r)],
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 8),
                     for (final r in results.reversed)
                       Padding(
@@ -143,6 +179,8 @@ class _DoctorTestPageState extends State<DoctorTestPage> {
                           children: [
                             Text(Fmt.date(r['test_date'])),
                             const Spacer(),
+                            RangeChip(LabReading.fromResult(r).status),
+                            const SizedBox(width: 10),
                             Text(
                               Fmt.value(r['value'], r['unit']),
                               style: const TextStyle(fontWeight: FontWeight.w600),
@@ -181,7 +219,8 @@ class _DoctorTestPageState extends State<DoctorTestPage> {
             ),
             const SizedBox(height: 6),
             const HintText(
-              'Reference ranges are not recorded yet, so there is no out-of-range rule.',
+              'The green band is the lab reference range from the latest report, where the patient recorded one. '
+              'Values are entered or read from reports by the patient.',
             ),
             const SectionLabel('Private note'),
             TextField(
@@ -210,6 +249,17 @@ class _DoctorTestPageState extends State<DoctorTestPage> {
                 child: ListTile(
                   title: Text('${n['note']}'),
                   subtitle: Text(Fmt.dateTime(n['created_at'])),
+                  trailing: _deletingNoteId == int.tryParse('${n['id']}')
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : IconButton(
+                          tooltip: 'Delete note',
+                          icon: Icon(Icons.delete_outline, color: Colors.red.shade700),
+                          onPressed: _deletingNoteId != null ? null : () => _deleteNote(n),
+                        ),
                 ),
               ),
             const SizedBox(height: 16),

@@ -1,8 +1,8 @@
 """Admin portal: dashboard, doctor verification, prescription access hours,
-patient accounts, admin accounts and the activity log. Every route needs an admin.
+patient accounts and admin accounts. Every route needs an admin.
 """
 
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -24,7 +24,6 @@ from app.services.admin_service import (
 )
 from app.services.prescription_access_service import default_timezone
 from app.views.admin import (
-    AuditEntryView,
     access_overview_view,
     admin_response,
     admins_view,
@@ -37,7 +36,7 @@ from app.views.admin import (
     patient_response,
     schedule_response,
 )
-from app.views.response import paginated, success
+from app.views.response import success
 
 router = APIRouter(prefix="/admin", tags=["Admin portal"])
 
@@ -66,20 +65,11 @@ Accounts = Annotated[AdminAccountService, Depends(_accounts)]
 Overview = Annotated[AdminOverviewService, Depends(_overview)]
 
 
-# --- dashboard and activity -----------------------------------------------------
+# --- dashboard ------------------------------------------------------------------
 
 @router.get("/dashboard")
 def dashboard(overview: Overview):
     return dashboard_view(overview.dashboard())
-
-
-@router.get("/activity")
-def activity(
-    overview: Overview,
-    page: PageQuery,
-    target: Literal["doctor", "patient", "admin", "settings"] | None = None,
-):
-    return paginated("entries", overview.activity(page.limit, page.offset, target), AuditEntryView)
 
 
 @router.get("/timezones")
@@ -126,6 +116,12 @@ def reactivate_doctor(doctor_id: int, doctors: Doctors, data: ReviewNote | None 
     return doctor_response("Doctor reactivated.", doctors.reactivate(doctor_id, data.note if data else None))
 
 
+@router.delete("/doctors/{doctor_id}")
+def delete_doctor(doctor_id: int, doctors: Doctors):
+    name, patients = doctors.delete(doctor_id)
+    return success(f"{name} was permanently deleted.", patients_notified=patients)
+
+
 @router.put("/doctors/{doctor_id}/prescription-access")
 def set_doctor_hours(doctor_id: int, data: ScheduleUpdate, doctors: Doctors):
     return schedule_response("Prescription access hours saved.", doctors.set_hours(doctor_id, data))
@@ -166,14 +162,18 @@ def patient_detail(patient_id: int, patients: Patients):
 
 
 @router.post("/patients/{patient_id}/deactivate")
-def deactivate_patient(patient_id: int, patients: Patients, data: ReviewNote | None = None):
-    return patient_response("Patient deactivated and logged out.",
-                            patients.deactivate(patient_id, data.note if data else None))
+def deactivate_patient(patient_id: int, patients: Patients):
+    return patient_response("Patient deactivated and logged out.", patients.deactivate(patient_id))
 
 
 @router.post("/patients/{patient_id}/reactivate")
-def reactivate_patient(patient_id: int, patients: Patients, data: ReviewNote | None = None):
-    return patient_response("Patient reactivated.", patients.reactivate(patient_id, data.note if data else None))
+def reactivate_patient(patient_id: int, patients: Patients):
+    return patient_response("Patient reactivated.", patients.reactivate(patient_id))
+
+
+@router.delete("/patients/{patient_id}")
+def delete_patient(patient_id: int, patients: Patients):
+    return success(f"{patients.delete(patient_id)} was permanently deleted.")
 
 
 # --- admin accounts ---------------------------------------------------------------

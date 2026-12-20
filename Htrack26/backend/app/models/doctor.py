@@ -74,7 +74,7 @@ class CurrentDoctor(BaseModel):
     """The authenticated doctor attached to a request."""
 
     doctor_id: int
-    expires_at: datetime
+    expires_at: datetime | None = None  # None: the login never expires
     full_name: str
     email: str
     phone: str | None

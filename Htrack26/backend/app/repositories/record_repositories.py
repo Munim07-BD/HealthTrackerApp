@@ -4,7 +4,7 @@ Everything they need (paging, lookups scoped to a patient) comes from
 BaseRepository; each one only declares its entity and default ordering.
 """
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.entities import Consultation, DiagnosticResult, MedicalReport, Prescription
 from app.repositories.base import BaseRepository
@@ -38,6 +38,18 @@ class DiagnosticResultRepository(BaseRepository[DiagnosticResult]):
                 .order_by(DiagnosticResult.test_name)
             )
         )
+
+    def delete_series(self, patient_id: int, test_name: str, unit: str) -> int:
+        """Delete one patient's results for a test and unit. Returns how many were removed."""
+        removed = self.db.execute(
+            delete(DiagnosticResult).where(
+                DiagnosticResult.patient_id == patient_id,
+                DiagnosticResult.test_name == test_name,
+                DiagnosticResult.unit == unit,
+            )
+        ).rowcount
+        self.db.commit()
+        return removed
 
     def for_test(self, patient_id: int, test_name: str) -> list[DiagnosticResult]:
         """One test's results, oldest first."""

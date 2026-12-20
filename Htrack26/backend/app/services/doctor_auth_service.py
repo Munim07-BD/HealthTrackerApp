@@ -1,10 +1,9 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, UnauthorizedError
 from app.core.security import (
     as_utc,
@@ -17,15 +16,13 @@ from app.core.security import (
 from app.entities import Doctor, DoctorSession
 from app.entities.doctor import VERIFICATION_APPROVED, VERIFICATION_PENDING
 from app.models.doctor import CurrentDoctor, DoctorAccountCreate, DoctorLogin
-from app.repositories.admin_repository import AdminAuditRepository
 from app.repositories.doctor_repository import DoctorRepository, DoctorSessionRepository
-from app.services.admin_auth_service import CLI_ACTOR
 
 
 @dataclass(frozen=True)
 class DoctorLoginResult:
     access_token: str
-    expires_at: datetime
+    expires_at: datetime | None
     doctor: Doctor
 
 
@@ -57,11 +54,11 @@ class DoctorAuthService:
             raise ForbiddenError(f"This doctor account has been suspended by an admin.{reason}")
 
         token = generate_token()
-        expires_at = utc_now() + timedelta(days=settings.session_days)
+        # Logins never expire: they last until log out, a password change or deactivation.
         self.sessions.save(
-            DoctorSession(doctor_id=doctor.id, token_hash=hash_token(token), expires_at=expires_at)
+            DoctorSession(doctor_id=doctor.id, token_hash=hash_token(token), expires_at=None)
         )
-        return DoctorLoginResult(access_token=token, expires_at=expires_at, doctor=doctor)
+        return DoctorLoginResult(access_token=token, expires_at=None, doctor=doctor)
 
     def authenticate(self, token: str) -> CurrentDoctor:
         found = self.sessions.get_with_active_doctor(hash_token(token))
@@ -69,8 +66,9 @@ class DoctorAuthService:
             raise UnauthorizedError("Invalid login session.")
 
         session, doctor = found
-        expires_at = as_utc(session.expires_at)
-        if expires_at <= utc_now():
+        # Sessions from before logins became permanent may still carry a date.
+        expires_at = as_utc(session.expires_at) if session.expires_at is not None else None
+        if expires_at is not None and expires_at <= utc_now():
             raise UnauthorizedError("Session expired. Please log in again.")
 
         return CurrentDoctor(
@@ -99,10 +97,5 @@ class DoctorAuthService:
         doctor.verification_status = status
         doctor.verified_at = utc_now() if status == VERIFICATION_APPROVED else None
         doctor.verification_note = note
-        AdminAuditRepository(self.db).record(
-            None, CLI_ACTOR, f"doctor_{status}",
-            f"Set {doctor.full_name} to {status} from the command line." + (f" Note: {note}" if note else ""),
-            "doctor", doctor.id,
-        )
         self.db.commit()
         return doctor

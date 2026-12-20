@@ -1,0 +1,29 @@
+{
+ "validation": {
+  "images": 1227,
+  "cer": 0.0692,
+  "word_accuracy": 0.806,
+  "word_accuracy_with_lexicon": 0.8729
+ },
+ "bd_test": {
+  "images": 780,
+  "cer": 0.0447,
+  "word_accuracy": 0.8769,
+  "word_accuracy_with_lexicon": 0.9538
+ },
+ "rxhandbd_test": {
+  "images": 1115,
+  "cer": 0.2633,
+  "word_accuracy": 0.4448,
+  "word_accuracy_with_lexicon": 0.4753
+ },
+ "epochs": 80,
+ "train_images": 7136,
+ "charset": " %()-./0123456789?abcdefghijklmnopqrstuvwxyz",
+ "input": [
+  1,
+  48,
+  192
+ ],
+ "lexicon_size": 1578
+}

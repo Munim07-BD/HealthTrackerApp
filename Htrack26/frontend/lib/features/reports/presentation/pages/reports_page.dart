@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/core/services/report_file_opener/report_file_opener.dart';
+import 'package:htrack26/shared/widgets/lab_widgets.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -28,6 +29,9 @@ class _ReportsPageState extends State<ReportsPage> {
 
   List<Map<String, dynamic>> _savedReports = [];
 
+  /// Report id -> (values saved from it, how many are out of range).
+  Map<int, (int, int)> _valueCounts = {};
+
   final List<_SelectedReport> _selectedFiles = [];
 
   bool _loading = true;
@@ -35,6 +39,8 @@ class _ReportsPageState extends State<ReportsPage> {
   bool _picking = false;
 
   int? _openingReportId;
+
+  int? _deletingReportId;
 
   String? _error;
 
@@ -67,11 +73,26 @@ class _ReportsPageState extends State<ReportsPage> {
 
       final reports = await ApiService.getPatientReports(id);
 
+      final counts = <int, (int, int)>{};
+      try {
+        final results = await ApiService.patientRequest('results');
+        for (final r in results['results'] as List? ?? []) {
+          final reportId = (r['report_id'] as num?)?.toInt();
+          if (reportId == null) continue;
+          final (n, out) = counts[reportId] ?? (0, 0);
+          final isOut = LabReading.fromResult(Map<String, dynamic>.from(r as Map)).status.isOut;
+          counts[reportId] = (n + 1, out + (isOut ? 1 : 0));
+        }
+      } catch (_) {
+        // The counts are extra information; the list still shows without them.
+      }
+
       if (!mounted) return;
 
       setState(() {
         _patientId = id;
         _savedReports = reports;
+        _valueCounts = counts;
         _loading = false;
       });
     } catch (error) {
@@ -187,7 +208,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
     if (failed.isEmpty) {
       if (uploadedIds.length == 1) {
-        context.go('/trends?report=${uploadedIds.single}');
+        context.go('/reports/${uploadedIds.single}/review');
         return;
       }
       _showMessage('Reports uploaded successfully.');
@@ -350,6 +371,55 @@ class _ReportsPageState extends State<ReportsPage> {
     );
   }
 
+  // DELETE A SAVED REPORT
+
+  Future<void> _deleteReport(Map<String, dynamic> report, int reportId) async {
+    final patientId = _patientId;
+    if (patientId == null) return;
+    final name = report['original_filename']?.toString() ?? 'the report';
+    final (valueCount, _) = _valueCounts[reportId] ?? (0, 0);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this report?'),
+        content: Text(
+          'This permanently deletes $name'
+          '${valueCount == 0 ? '' : ' and the $valueCount value(s) saved from it'}. '
+          'Values you added by hand are not affected.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _deletingReportId = reportId);
+    try {
+      await ApiService.deletePatientReport(patientId: patientId, reportId: reportId);
+      if (!mounted) return;
+      setState(() {
+        _savedReports.removeWhere((r) => '${r['id']}' == '$reportId');
+        _valueCounts.remove(reportId);
+        _deletingReportId = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Report deleted.'), backgroundColor: Colors.teal),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _deletingReportId = null);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('$e'.replaceFirst('Exception: ', '')),
+        backgroundColor: Colors.red.shade700,
+      ));
+    }
+  }
+
   // SAVED REPORTS SECTION
 
   Widget _buildSavedReports() {
@@ -372,6 +442,8 @@ class _ReportsPageState extends State<ReportsPage> {
         final opening =
             _openingReportId != null && _openingReportId == reportId;
 
+        final (valueCount, outCount) = _valueCounts[reportId] ?? (0, 0);
+
         return Card(
           child: ListTile(
             leading: Icon(_fileIcon(name), size: 32),
@@ -382,10 +454,42 @@ class _ReportsPageState extends State<ReportsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${_formatSize(report['file_size'])}\n${report['created_at'] ?? ''}'),
+                Text(
+                  valueCount == 0
+                      ? 'No values saved yet'
+                      : '$valueCount value(s) · $outCount out of range',
+                  style: TextStyle(
+                    color: outCount > 0 ? Colors.red.shade700 : Colors.teal.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 if (reportId != null)
-                  TextButton(
-                    onPressed: () => context.go('/trends?report=$reportId'),
-                    child: const Text('Review test values'),
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      TextButton(
+                        onPressed: () => context.go('/reports/$reportId'),
+                        child: const Text('View details'),
+                      ),
+                      TextButton(
+                        onPressed: () => context.go('/reports/$reportId/review'),
+                        child: const Text('Review test values'),
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
+                        onPressed: _deletingReportId != null
+                            ? null
+                            : () => _deleteReport(report, reportId),
+                        icon: _deletingReportId == reportId
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.delete_outline, size: 18),
+                        label: Text(_deletingReportId == reportId ? 'Deleting...' : 'Delete'),
+                      ),
+                    ],
                   ),
               ],
             ),

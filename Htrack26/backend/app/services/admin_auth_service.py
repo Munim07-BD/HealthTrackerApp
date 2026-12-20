@@ -1,29 +1,24 @@
 """Admin accounts: log in, sessions, password changes and creating admins."""
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, UnauthorizedError, ensure_found
 from app.core.security import as_utc, generate_token, hash_password, hash_token, utc_now, verify_password
 from app.entities import Admin, AdminSession
 from app.entities.admin import REGISTRATION_PENDING, REGISTRATION_REJECTED
 from app.models.admin import AdminCreate, AdminLogin, CurrentAdmin, PasswordChange
-from app.repositories.admin_repository import AdminAuditRepository, AdminRepository, AdminSessionRepository
-
-# Who the audit log names for changes made outside the app.
-SYSTEM_ACTOR = "System"
-CLI_ACTOR = "Command line"
+from app.repositories.admin_repository import AdminRepository, AdminSessionRepository
 
 
 @dataclass(frozen=True)
 class AdminLoginResult:
     access_token: str
-    expires_at: datetime
+    expires_at: datetime | None
     admin: Admin
 
 
@@ -32,7 +27,6 @@ class AdminAuthService:
         self.db = db
         self.admins = AdminRepository(db)
         self.sessions = AdminSessionRepository(db)
-        self.audit = AdminAuditRepository(db)
 
     # --- sessions -----------------------------------------------------------
 
@@ -48,11 +42,11 @@ class AdminAuthService:
             raise ForbiddenError("This admin account has been deactivated.")
 
         token = generate_token()
-        expires_at = utc_now() + timedelta(days=settings.session_days)
         admin.last_login_at = utc_now()
-        self.sessions.save(AdminSession(admin_id=admin.id, token_hash=hash_token(token), expires_at=expires_at))
+        # Admin logins never expire: they last until log out or a password change.
+        self.sessions.save(AdminSession(admin_id=admin.id, token_hash=hash_token(token), expires_at=None))
         self.db.refresh(admin)
-        return AdminLoginResult(access_token=token, expires_at=expires_at, admin=admin)
+        return AdminLoginResult(access_token=token, expires_at=None, admin=admin)
 
     def authenticate(self, token: str) -> CurrentAdmin:
         found = self.sessions.get_with_active_admin(hash_token(token))
@@ -60,8 +54,9 @@ class AdminAuthService:
             raise UnauthorizedError("Invalid login session.")
 
         session, admin = found
-        expires_at = as_utc(session.expires_at)
-        if expires_at <= utc_now():
+        # Sessions from before admin logins became permanent may still carry a date.
+        expires_at = as_utc(session.expires_at) if session.expires_at is not None else None
+        if expires_at is not None and expires_at <= utc_now():
             raise UnauthorizedError("Session expired. Please log in again.")
         return CurrentAdmin(admin_id=admin.id, expires_at=expires_at, full_name=admin.full_name, email=admin.email)
 
@@ -79,7 +74,6 @@ class AdminAuthService:
         admin.password_hash = hash_password(data.new_password)
         # Log out every other device, keep this one.
         self.sessions.delete_for_admin(admin.id, keep_token_hash=hash_token(token))
-        self.audit.record(admin.id, admin.full_name, "password_changed", "Changed their password.", "admin", admin.id)
         self.db.commit()
 
     # --- accounts -----------------------------------------------------------
@@ -91,10 +85,10 @@ class AdminAuthService:
         else:
             self.db.execute(text("LOCK TABLE admins IN SHARE ROW EXCLUSIVE MODE"))
         pending = self.admins.first_id() is not None
-        return self.create(data, created_by="App registration", pending=pending)
+        return self.create(data, pending=pending)
 
     def create(
-        self, data: AdminCreate, created_by: str = CLI_ACTOR, created_by_id: int | None = None, *, pending: bool = False
+        self, data: AdminCreate, *, pending: bool = False
     ) -> Admin:
         admin = Admin(
             full_name=data.full_name, email=data.email, password_hash=hash_password(data.password),
@@ -105,11 +99,6 @@ class AdminAuthService:
         except IntegrityError:
             self.db.rollback()
             raise ConflictError("An admin account with this email already exists.")
-        self.audit.record(
-            created_by_id, created_by, "admin_requested" if pending else "admin_created",
-            f"{admin.full_name} <{admin.email}> " + ("requested admin access." if pending else "was added as an admin."),
-            "admin", admin.id,
-        )
         self.db.commit()
         self.db.refresh(admin)
         return admin
@@ -119,7 +108,7 @@ class AdminAuthService:
         data = AdminCreate(full_name=full_name, email=email, password=password)
         if self.admins.get_by_email(data.email) is not None:
             return None
-        return self.create(data, created_by=SYSTEM_ACTOR)
+        return self.create(data)
 
     def set_password(self, email: str, password: str) -> Admin:
         """Reset an admin's password from the command line (also logs them out everywhere)."""
@@ -131,6 +120,5 @@ class AdminAuthService:
         admin.password_hash = hash_password(password)
         admin.is_active = True
         self.sessions.delete_for_admin(admin.id)
-        self.audit.record(None, CLI_ACTOR, "password_reset", f"Reset the password of {admin.full_name}.", "admin", admin.id)
         self.db.commit()
         return admin

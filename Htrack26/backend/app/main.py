@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.controllers.router import api_router
+from app.core import file_crypto
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.db.session import init_db
@@ -20,6 +21,7 @@ from app.db.session import init_db
 async def lifespan(app: FastAPI):
     init_db()
     settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    file_crypto.encrypt_existing_files()  # reports saved before encryption existed
     yield
 
 
@@ -29,6 +31,30 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan,
 )
+
+# Largest request accepted: one report upload plus room for the form fields.
+MAX_REQUEST_BYTES = settings.max_upload_bytes + 512 * 1024
+
+
+# Declared before CORS is added, so it runs inside it and even a refused
+# request still carries CORS headers the browser can read.
+@app.middleware("http")
+async def basic_protection(request: Request, call_next):
+    """Refuse oversized requests early and send cautious response headers."""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_REQUEST_BYTES:
+        return JSONResponse(
+            status_code=413,
+            content={"detail": f"The request is larger than the {settings.max_upload_mb} MB limit."},
+        )
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    if request.url.path.startswith("/api/"):
+        # Health data must never be kept in shared or browser caches.
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 
 app.add_middleware(
     CORSMiddleware,

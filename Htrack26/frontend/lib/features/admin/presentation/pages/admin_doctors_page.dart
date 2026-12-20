@@ -133,7 +133,7 @@ class _DoctorCard extends StatelessWidget {
         subtitle: Text(
           '${doctor['specialty']} · licence ${doctor['licence_number']}\n'
           '${doctor['email']}\n'
-          '${status == 'approved' ? 'Prescriptions: ${hours.stateLabel.toLowerCase()} · ${hours.summary}' : 'Registered ${Fmt.date(doctor['created_at'])}'}',
+          '${status == 'approved' ? 'Records: ${hours.stateLabel.toLowerCase()} · ${hours.summary}' : 'Registered ${Fmt.date(doctor['created_at'])}'}',
         ),
         isThreeLine: true,
         trailing: StatusChip.auto(status),
