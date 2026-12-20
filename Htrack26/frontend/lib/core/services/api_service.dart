@@ -16,6 +16,10 @@ class ApiService {
   static const String _adminKey = ApiConstants.adminStorageKey;
   static const String _roleKey = ApiConstants.roleStorageKey;
 
+  /// Left by the removed researcher portal; cleared if still saved on a device.
+  static const String _removedResearcherRole = 'researcher';
+  static const String _removedResearcherKey = 'htrack26_researcher';
+
   static const String rolePatient = 'patient';
   static const String roleDoctor = 'doctor';
   static const String roleAdmin = 'admin';
@@ -40,7 +44,7 @@ class ApiService {
   /// responses carry `role` and their account under `doctor` / `admin`.
   static Future<void> saveSession(Map<String, dynamic> response) async {
     final token = response['access_token'];
-    final role = response['role'] == roleDoctor || response['role'] == roleAdmin
+    final role = const [roleDoctor, roleAdmin].contains(response['role'])
         ? response['role'] as String
         : rolePatient;
     final account = response[role];
@@ -65,6 +69,13 @@ class ApiService {
   static Future<String?> restoreSession() => _restoredRole ??= _checkSavedSession();
 
   static Future<String?> _checkSavedSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    // The researcher portal was removed, so an old researcher session on this
+    // device is simply signed out.
+    if (prefs.getString(_roleKey) == _removedResearcherRole) {
+      await clearSession();
+      return null;
+    }
     final role = await getRole();
     if (role == null) return null;
     try {
@@ -144,13 +155,22 @@ class ApiService {
     return decoded;
   }
 
+  /// Roles whose current terms were accepted in this session (see TermsGate).
+  static final Set<String> acceptedTerms = {};
+
+  /// Unread notification count last shown by the bell in this session.
+  static int? lastUnreadSeen;
+
   static Future<void> clearSession() async {
     _restoredRole = null;
+    acceptedTerms.clear();
+    lastUnreadSeen = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_patientKey);
     await prefs.remove(_doctorKey);
     await prefs.remove(_adminKey);
+    await prefs.remove(_removedResearcherKey);
     await prefs.remove(_roleKey);
   }
 
@@ -220,6 +240,8 @@ class ApiService {
         return MediaType('image', 'jpeg');
       case 'png':
         return MediaType('image', 'png');
+      case 'webp':
+        return MediaType('image', 'webp');
       default:
         throw Exception('Unsupported report file type.');
     }
@@ -357,7 +379,103 @@ class ApiService {
     return response.bodyBytes;
   }
 
+  /// A shared patient's report file, for a doctor with report access open right now.
+  static Future<Uint8List> getDoctorReportFile({
+    required int patientId,
+    required int reportId,
+  }) async {
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/api/doctor/patients/$patientId/reports/$reportId/view'),
+          headers: await _authHeaders(),
+        )
+        .timeout(const Duration(seconds: 30));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      _decodeResponse(response);
+    }
+
+    return response.bodyBytes;
+  }
+
+  /// The logged-in patient's numeric id.
+  static Future<int> currentPatientId() async {
+    final patient = await getSavedPatient();
+    final id = int.tryParse('${patient?['id'] ?? patient?['patient_id']}');
+    if (id == null) throw Exception('Please log in again to continue.');
+    return id;
+  }
+
+  /// Deletes a report file and the test values saved from it.
+  static Future<Map<String, dynamic>> deletePatientReport({
+    required int patientId,
+    required int reportId,
+  }) =>
+      _authorizedRequest('/api/patients/$patientId/reports/$reportId', method: 'DELETE');
+
+  // MEDICINE CATALOG (BD Medicines dataset)
+
+  static Future<Map<String, dynamic>> _medicineGet(
+    String path, {
+    required bool doctor,
+    Map<String, String>? query,
+  }) async {
+    final uri = Uri.parse('$baseUrl/api/${doctor ? 'doctor' : 'auth'}/medicines$path')
+        .replace(queryParameters: query);
+    final response = await http
+        .get(uri, headers: await _authHeaders())
+        .timeout(const Duration(seconds: 30));
+    return _decodeResponse(response);
+  }
+
+  static Future<Map<String, dynamic>> getMedicineOverview({bool doctor = false}) =>
+      _medicineGet('', doctor: doctor);
+
+  static Future<Map<String, dynamic>> searchMedicines(String query, {bool doctor = false}) =>
+      _medicineGet('/search', doctor: doctor, query: {'q': query, 'limit': '40'});
+
+  static Future<Map<String, dynamic>> getMedicine(int brandId, {bool doctor = false}) =>
+      _medicineGet('/$brandId', doctor: doctor);
+
+  static Future<Map<String, dynamic>> getGeneric(int genericId, {bool doctor = false}) =>
+      _medicineGet('/generics/$genericId', doctor: doctor);
+
   // PRESCRIPTIONS
+
+  /// Reads medicine names from a photo of a handwritten prescription with the
+  /// offline handwriting model. The photo is not stored.
+  static Future<Map<String, dynamic>> readHandwrittenPrescription({
+    required String fileName,
+    required Uint8List bytes,
+    bool doctor = false,
+  }) async {
+    final token = await getAccessToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please log in again to continue.');
+    }
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(
+        '$baseUrl/api/${doctor ? 'doctor' : 'auth'}/prescriptions/read-handwriting',
+      ),
+    );
+    request.headers['Authorization'] = 'Bearer $token';
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: fileName,
+        contentType: _getMediaType(fileName),
+      ),
+    );
+
+    final streamedResponse = await request.send().timeout(
+      const Duration(seconds: 180),
+    );
+    return _decodeResponse(await http.Response.fromStream(streamedResponse));
+  }
 
   static Future<Map<String, dynamic>> getPatientPrescriptions(
     int patientId, {

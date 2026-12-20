@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:htrack26/core/services/api_service.dart';
 import 'package:htrack26/core/utils/formatters.dart';
 import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
+import 'package:htrack26/shared/widgets/account_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
 class DoctorProfilePage extends StatefulWidget {
@@ -68,7 +69,7 @@ class _DoctorProfilePageState extends State<DoctorProfilePage> {
             'Patients see only your name, specialty and that you are verified.',
             icon: Icons.lock_outline,
           ),
-          const SectionLabel('Prescription access hours'),
+          const SectionLabel('Prescription and report access'),
           FutureBuilder<Map<String, dynamic>>(
             future: _access,
             builder: (context, snapshot) {
@@ -88,13 +89,25 @@ class _DoctorProfilePageState extends State<DoctorProfilePage> {
                   ],
                 );
               }
-              return AccessStatusBanner(AccessHours.from(snapshot.data!['prescription_access']));
+              final access = Map<String, dynamic>.from(snapshot.data!['prescription_access'] as Map);
+              return Column(
+                children: [
+                  AccessStatusBanner(AccessHours.from(access), title: 'Saved prescriptions'),
+                  const SizedBox(height: 8),
+                  AccessStatusBanner(AccessHours.from(access['report_access']), title: 'Medical reports'),
+                ],
+              );
             },
           ),
           const SizedBox(height: 8),
           const HintText(
-            "Set by Htrack26 admins. You can open a patient's saved prescriptions only inside "
-            'these hours, and only while the patient shares data with you.',
+            "Set by Htrack26 admins. You can open a patient's saved prescriptions and medical reports "
+            'only if an admin gave you that access, inside these hours, and only while the patient shares data with you.',
+          ),
+          const SectionLabel('Sign-in'),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: ChangePasswordButton(role: ApiService.roleDoctor),
           ),
         ],
       ),

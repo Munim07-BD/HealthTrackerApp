@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:htrack26/core/services/api_service.dart';
-import 'package:htrack26/features/patient/presentation/widgets/result_plot.dart';
+import 'package:htrack26/core/services/report_file_opener/report_file_opener.dart';
+import 'package:htrack26/shared/widgets/account_widgets.dart';
+import 'package:htrack26/shared/widgets/lab_widgets.dart';
 
 class PatientDataPage extends StatefulWidget {
   final String mode;
@@ -48,8 +52,9 @@ class _PatientDataPageState extends State<PatientDataPage> {
   void _openLinkedReport() {
     final reportId = widget.reportId;
     if (reportId == null) return;
+    // Values read from a report are checked on the review page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) extract(reportId: reportId);
+      if (mounted) context.go('/reports/$reportId/review');
     });
   }
   void reload() { data = ApiService.patientRequest(widget.mode == 'profile' ? 'me' : widget.mode == 'history' ? 'history' : 'results'); }
@@ -97,6 +102,43 @@ class _PatientDataPageState extends State<PatientDataPage> {
     return true;
   }
 
+  Future<void> _deleteTrend(String testName, String unit, int count) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Delete $testName ($unit)?'),
+        content: Text(
+          'This permanently deletes all $count saved $testName result(s) and their graph. '
+          'Your uploaded report files are not affected.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      final response = await ApiService.patientRequest(
+        'results',
+        method: 'DELETE',
+        query: {'test_name': testName, 'unit': unit},
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('${response['message'] ?? 'Deleted.'}'),
+        backgroundColor: Colors.teal,
+      ));
+      refresh();
+    } catch (e) {
+      _showError(e);
+    }
+  }
+
   Future<int?> _chooseReport() async {
     final patient = await ApiService.getSavedPatient();
     final id = int.parse('${patient?['id'] ?? patient?['patient_id']}');
@@ -125,28 +167,7 @@ class _PatientDataPageState extends State<PatientDataPage> {
     try {
       final id = reportId ?? await _chooseReport();
       if (id == null || !mounted) return;
-      final result = await ApiService.patientRequest('reports/$id/extract');
-      final candidates = List<Map<String, dynamic>>.from(result['candidates'] as List);
-      do {
-        if (!mounted) return;
-        final candidate = await showDialog<Map<String, dynamic>>(
-          context: context,
-          builder: (context) => SimpleDialog(
-            title: const Text('Review extracted values'),
-            children: [
-              for (final value in candidates)
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(context, value),
-                  child: Text('${value['source']} (page ${value['page']})'),
-                ),
-              if (candidates.isEmpty)
-                const Padding(padding: EdgeInsets.all(16), child: Text('No supported values found. You can add results manually.')),
-            ],
-          ),
-        );
-        if (candidate == null || !mounted) return;
-        if (await edit({...candidate, 'report_id': id})) candidates.remove(candidate);
-      } while (candidates.isNotEmpty);
+      context.go('/reports/$id/review');
     } catch (e) {
       _showError(e);
     } finally {
@@ -163,15 +184,54 @@ class _PatientDataPageState extends State<PatientDataPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${alert['test_name']}: ${alert['label']}', style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              children: [
+                Icon(Icons.trending_up, color: Colors.orange.shade800),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${alert['title'] ?? 'Possible trend in ${alert['test_name']}'}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text('Detected: ${alert['label']}', style: TextStyle(color: Colors.grey.shade700)),
             for (final rule in alert['rules'] as List) Text('${rule['rule']}: ${rule['detail']}'),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Possible trend, consult a doctor. ${alert['advice'] ?? 'This is not a diagnosis.'}',
+                style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.w600),
+              ),
+            ),
             const SizedBox(height: 8),
             Text('Suggested specialty: $specialty'),
             for (final doctor in doctors) Text('${doctor['full_name']}'),
             if (doctors.isEmpty) const Text('No verified doctors in this specialty are listed yet.'),
-            TextButton(
-              onPressed: () => context.go(Uri(path: '/sharing', queryParameters: {'specialty': specialty}).toString()),
-              child: Text('Find a $specialty doctor'),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  onPressed: () => context.go(Uri(
+                    path: '/trends/test',
+                    queryParameters: {'name': '${alert['test_name']}', if (alert['unit'] != null) 'unit': '${alert['unit']}'},
+                  ).toString()),
+                  icon: const Icon(Icons.show_chart),
+                  label: const Text('View the trend'),
+                ),
+                TextButton(
+                  onPressed: () => context.go(Uri(path: '/sharing', queryParameters: {'specialty': specialty}).toString()),
+                  child: Text('Find a $specialty doctor'),
+                ),
+              ],
             ),
           ],
         ),
@@ -205,10 +265,58 @@ class _PatientDataPageState extends State<PatientDataPage> {
         ]),
       ),
       const SizedBox(height: 16),
-      FilledButton.icon(
-        onPressed: () => edit(patient, profile: true),
-        icon: const Icon(Icons.edit_outlined),
-        label: const Text('Edit profile'),
+      Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          FilledButton.icon(
+            onPressed: () => edit(patient, profile: true),
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Edit profile'),
+          ),
+          const ChangePasswordButton(role: ApiService.rolePatient),
+        ],
+      ),
+      const SizedBox(height: 24),
+      Text('Privacy', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 8),
+      Card(
+        color: Colors.white,
+        elevation: 0,
+        child: Column(children: [
+          const ListTile(
+            leading: Icon(Icons.lock_outline, color: Colors.teal),
+            title: Text('Your data is yours'),
+            subtitle: Text(
+              'Doctors only see the tests you share with them, for as long as you choose. '
+              'Every time a doctor opens your data it is recorded in your access log.',
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.share_outlined),
+            title: const Text('Doctor Access'),
+            subtitle: const Text('Choose which doctors see which tests, and see who looked.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/sharing'),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 24),
+      Text('Delete account', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 8),
+      Text(
+        'Permanently delete your account, reports and every saved value. This cannot be undone.',
+        style: TextStyle(color: Colors.grey.shade700),
+      ),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+          onPressed: () => showDeleteAccountDialog(context),
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: const Text('Delete my account'),
+        ),
       ),
     ]);
   }
@@ -219,57 +327,245 @@ class _PatientDataPageState extends State<PatientDataPage> {
     if (snapshot.hasError) return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text('${snapshot.error}'.replaceFirst('Exception: ', '')), TextButton(onPressed: refresh, child: const Text('Retry'))]));
     final result = snapshot.data!;
     if (widget.mode == 'profile') return _profile(Map<String, dynamic>.from(result['patient'] as Map));
-    if (widget.mode == 'history') return ListView(padding: const EdgeInsets.all(20), children: [TextButton(onPressed: refresh, child: const Text('Refresh')), for (final event in result['events'] as List) Card(child: ListTile(title: Text('${event['kind']}: ${event['title'] ?? ""}'), subtitle: Text('${event['date'] ?? ""}'))), if ((result['events'] as List).isEmpty) const Text('No medical history yet.')]);
-    final groups = <String, List<dynamic>>{};
-    for (final r in result['results'] as List) { groups.putIfAbsent('${r['test_name']} (${r['unit']})', () => []).add(r); }
+    if (widget.mode == 'history') return _history(List<Map<String, dynamic>>.from((result['events'] as List).map((e) => Map<String, dynamic>.from(e as Map))));
+    final series = LabSeries.group(
+      (result['results'] as List).map((r) => Map<String, dynamic>.from(r as Map)),
+    );
     final alerts = List<Map<String, dynamic>>.from(result['alerts'] as List? ?? []);
+    final outCount = series.where((x) => x.latest.status.isOut).length;
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             ElevatedButton(onPressed: () => edit({}), child: const Text('Add result')),
             ElevatedButton(
               onPressed: _extracting ? null : () => extract(),
-              child: Text(_extracting ? 'Reading report…' : 'Extract report'),
+              child: Text(_extracting ? 'Opening report…' : 'Extract report'),
             ),
             TextButton(onPressed: refresh, child: const Text('Refresh')),
           ],
         ),
+        const SizedBox(height: 8),
         const Text('Verify values and reference limits against the lab report. Alerts describe changes in your saved results.'),
+        if (series.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            '${series.length} test(s) tracked · $outCount with the latest value out of range',
+            style: TextStyle(color: Colors.grey.shade700),
+          ),
+        ],
         if (alerts.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text('Trend alerts', style: Theme.of(context).textTheme.titleLarge),
           for (final alert in alerts) _alert(alert),
         ],
-        if (groups.isEmpty) const Text('No confirmed test results yet.'),
-        for (final entry in groups.entries)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(entry.key, style: Theme.of(context).textTheme.titleLarge),
-                  if (entry.value.length > 1)
-                    Text('Change: ${((entry.value.last['value'] as num) - (entry.value.first['value'] as num)).toStringAsFixed(2)}'),
-                  SizedBox(
-                    height: 130,
-                    width: double.infinity,
-                    child: CustomPaint(
-                      painter: ResultPlot(entry.value.map((r) => (r['value'] as num).toDouble()).toList()),
-                    ),
-                  ),
-                  for (final r in entry.value)
-                    Text('${r['test_date']}: ${r['value']} ${r['unit']}'),
-                ],
-              ),
-            ),
-          ),
+        const SizedBox(height: 12),
+        if (series.isEmpty) const Text('No confirmed test results yet.'),
+        for (final s in series) _seriesCard(s),
       ],
     );
   });
+
+  late final Future<int> _patientId = ApiService.currentPatientId();
+
+  Widget _history(List<Map<String, dynamic>> events) {
+    return ListView(padding: const EdgeInsets.all(20), children: [
+      Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: refresh, child: const Text('Refresh'))),
+      for (final event in events)
+        if (event['kind'] == 'Report')
+          _HistoryReportCard(event: event, patientId: _patientId)
+        else
+          Card(child: ListTile(title: Text('${event['kind']}: ${event['title'] ?? ""}'), subtitle: Text('${event['date'] ?? ""}'))),
+      if (events.isEmpty) const Text('No medical history yet.'),
+    ]);
+  }
+
+  Widget _seriesCard(LabSeries s) {
+    final latest = s.latest;
+    final previous = s.previous;
+    final theme = Theme.of(context);
+    void open() => context.go(Uri(path: '/trends/test', queryParameters: {'name': s.name, 'unit': s.unit}).toString());
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('${s.name} (${s.unit})', style: theme.textTheme.titleLarge)),
+                  RangeChip(latest.status),
+                  IconButton(
+                    tooltip: 'Delete this trend',
+                    icon: Icon(Icons.delete_outline, color: Colors.red.shade700),
+                    onPressed: () => _deleteTrend(s.name, s.unit, s.readings.length),
+                  ),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(TextSpan(children: [
+                          TextSpan(
+                            text: fmtNum(latest.value),
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: latest.status == RangeStatus.unknown ? null : latest.status.color,
+                            ),
+                          ),
+                          TextSpan(text: ' ${s.unit}'),
+                        ])),
+                        Text(
+                          [
+                            longDate(latest.date),
+                            'normal ${rangeText(latest.low, latest.high)}',
+                            if (previous != null)
+                              'change ${latest.value >= previous.value ? '+' : ''}${fmtNum(latest.value - previous.value)}',
+                            '${s.readings.length} reading(s)',
+                          ].join(' · '),
+                          style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: SizedBox(height: 180, child: LabChart(series: s)),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(onPressed: open, child: const Text('All readings')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A medical report in the history list. An uploaded image is shown as a
+/// picture (tap to see it full size); a PDF shows its name and opens on tap.
+class _HistoryReportCard extends StatefulWidget {
+  final Map<String, dynamic> event;
+  final Future<int> patientId;
+
+  const _HistoryReportCard({required this.event, required this.patientId});
+
+  @override
+  State<_HistoryReportCard> createState() => _HistoryReportCardState();
+}
+
+class _HistoryReportCardState extends State<_HistoryReportCard> {
+  // The backend only accepts .pdf, .jpg, .jpeg and .png and checks the type
+  // against the extension, so the file name says whether it is an image.
+  static const _imageTypes = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg'};
+
+  late final String _name = '${widget.event['title'] ?? 'report'}';
+  late final String? _imageType = _imageTypes[_name.split('.').last.toLowerCase()];
+  late final Future<Uint8List>? _image = _imageType == null ? null : _load();
+
+  Future<Uint8List> _load() async => ApiService.getPatientReportFile(
+        patientId: await widget.patientId,
+        reportId: int.parse('${widget.event['id']}'),
+      );
+
+  String get _date => '${widget.event['date'] ?? ''}';
+
+  Future<void> _openPdf() async {
+    try {
+      await openReportFile(fileName: _name, mimeType: 'application/pdf', loadBytes: _load);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Could not open report: ${'$e'.replaceFirst('Exception: ', '')}'),
+        backgroundColor: Colors.red.shade700,
+      ));
+    }
+  }
+
+  void _showFullSize(Uint8List bytes) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(children: [
+          InteractiveViewer(maxScale: 5, child: Center(child: Image.memory(bytes, fit: BoxFit.contain))),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IconButton.filledTonal(
+              tooltip: 'Close',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.pop(ctx),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _image;
+    if (image == null) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.picture_as_pdf),
+          title: Text('Report: $_name'),
+          subtitle: Text(_date),
+          onTap: _openPdf,
+        ),
+      );
+    }
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ListTile(leading: const Icon(Icons.image_outlined), title: const Text('Medical report'), subtitle: Text(_date)),
+        FutureBuilder<Uint8List>(
+          future: image,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
+            }
+            final bytes = snapshot.data;
+            if (snapshot.hasError || bytes == null) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text('Could not load this image.', style: TextStyle(color: Colors.red.shade700)),
+              );
+            }
+            return InkWell(
+              onTap: () => _showFullSize(bytes),
+              child: Container(
+                height: 320,
+                color: Colors.grey.shade100,
+                child: Image.memory(
+                  bytes,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Uploaded medical report',
+                  errorBuilder: (_, _, _) => const Center(child: Text('This image could not be shown.')),
+                ),
+              ),
+            );
+          },
+        ),
+      ]),
+    );
+  }
 }
 
 enum _FieldKind { text, email, phone, number, date }

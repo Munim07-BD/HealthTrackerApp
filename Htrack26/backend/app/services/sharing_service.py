@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import BadRequestError, ensure_found
 from app.core.security import utc_now
-from app.entities import AccessGrant, AccessLogEntry, Doctor
+from app.entities import AccessGrant, AccessLogEntry, Doctor, Patient
 from app.entities.access import (
     KIND_DIRECT,
     KIND_REFERRAL,
@@ -25,6 +25,8 @@ from app.repositories.doctor_repository import (
 )
 from app.repositories.record_repositories import DiagnosticResultRepository
 from app.services.access_service import AccessResolver, GrantInfo, doctor_display_name
+from app.entities.notification import KIND_REFERRAL as NOTE_REFERRAL, KIND_SHARED as NOTE_SHARED
+from app.services.notification_service import NotificationService
 from app.services.patient_service import PatientService
 
 
@@ -38,6 +40,12 @@ def _format_date(value) -> str:
     return value.strftime("%d %b %Y")
 
 
+def _patient_label(patient: Patient | None) -> str:
+    if patient is None:
+        return "A patient"
+    return f"{patient.full_name} ({patient.patient_code})" if patient.patient_code else patient.full_name
+
+
 class SharingService:
     def __init__(self, db: Session):
         self.db = db
@@ -47,6 +55,7 @@ class SharingService:
         self.results = DiagnosticResultRepository(db)
         self.resolver = AccessResolver(db)
         self.patients = PatientService(db)
+        self.notifications = NotificationService(db)
 
     # --- reading ------------------------------------------------------------
 
@@ -101,6 +110,12 @@ class SharingService:
             "patient",
             f"You shared {', '.join(data.test_names)} with {doctor_display_name(doctor)} for {days}.",
         )
+        self.notifications.notify_doctor(
+            doctor.id, NOTE_SHARED, "New shared data",
+            f"{_patient_label(self.db.get(Patient, patient_id))} shared {', '.join(data.test_names)} "
+            f"with you until {_format_date(expires_at)}.",
+            f"/doctor/patients/{patient_id}",
+        )
         self.db.commit()
         self.db.refresh(grant)
         return self.resolver.describe(grant)
@@ -136,6 +151,19 @@ class SharingService:
             f"You approved a referral to {doctor_display_name(doctor)} until "
             f"{_format_date(parent_effective.expires_at)}.",
         )
+        patient = _patient_label(self.db.get(Patient, patient_id))
+        self.notifications.notify_doctor(
+            doctor.id, NOTE_REFERRAL, "Referral approved",
+            f"{patient} approved a referral to you. You can see {', '.join(grant.test_names)} "
+            f"until {_format_date(parent_effective.expires_at)}.",
+            f"/doctor/patients/{patient_id}",
+        )
+        if grant.added_by_doctor_id:
+            self.notifications.notify_doctor(
+                grant.added_by_doctor_id, NOTE_REFERRAL, "Referral approved",
+                f"{patient} approved your referral to {doctor_display_name(doctor)}.",
+                "/doctor/referrals",
+            )
         self.db.commit()
         return self.resolver.describe(grant)
 
@@ -148,6 +176,13 @@ class SharingService:
             "patient",
             f"You declined a referral to {doctor_display_name(self.db.get(Doctor, grant.doctor_id))}.",
         )
+        if grant.added_by_doctor_id:
+            self.notifications.notify_doctor(
+                grant.added_by_doctor_id, NOTE_REFERRAL, "Referral declined",
+                f"{_patient_label(self.db.get(Patient, patient_id))} declined your referral to "
+                f"{doctor_display_name(self.db.get(Doctor, grant.doctor_id))}.",
+                "/doctor/referrals",
+            )
         self.db.commit()
         return self.resolver.describe(grant)
 

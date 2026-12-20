@@ -253,68 +253,53 @@ Future<bool> confirmAction(
   return confirmed == true;
 }
 
-IconData _activityIcon(String action) {
-  if (action.startsWith('doctor_approved')) return Icons.verified_outlined;
-  if (action.startsWith('doctor_rejected')) return Icons.block_outlined;
-  if (action.contains('suspended') || action.contains('deactivated')) return Icons.pause_circle_outline;
-  if (action.contains('reactivated')) return Icons.play_circle_outline;
-  if (action.contains('hours')) return Icons.schedule_outlined;
-  if (action.contains('password')) return Icons.key_outlined;
-  if (action.startsWith('admin')) return Icons.admin_panel_settings_outlined;
-  return Icons.history;
-}
-
-/// One admin audit-log entry.
-class ActivityTile extends StatelessWidget {
-  final Map<String, dynamic> entry;
-  final VoidCallback? onTap;
-
-  const ActivityTile(this.entry, {super.key, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: CircleAvatar(
-        radius: 18,
-        backgroundColor: Colors.teal.withValues(alpha: 0.1),
-        foregroundColor: Colors.teal.shade700,
-        child: Icon(_activityIcon('${entry['action']}'), size: 19),
-      ),
-      title: Text('${entry['message']}'),
-      subtitle: Text('${entry['admin_name']} · ${Fmt.dateTime(entry['created_at'])}'),
-      onTap: onTap,
-    );
-  }
-}
-
-/// Activity entries in a card, or a hint when there are none.
-class ActivityCard extends StatelessWidget {
-  final List<Map<String, dynamic>> entries;
-  final String emptyText;
-
-  const ActivityCard(this.entries, {super.key, this.emptyText = 'Nothing recorded yet.'});
-
-  @override
-  Widget build(BuildContext context) {
-    if (entries.isEmpty) return HintText(emptyText);
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Column(
-          children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const Divider(height: 1),
-              ActivityTile(entries[i]),
+/// Asks before a permanent delete: the admin must type DELETE to enable the button.
+Future<bool> confirmPermanentDelete(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final typed = TextEditingController();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setDialogState) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(message),
+              const SizedBox(height: 12),
+              Text(
+                'This cannot be undone. Type DELETE to confirm.',
+                style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: typed,
+                autofocus: true,
+                onChanged: (_) => setDialogState(() {}),
+                decoration: const InputDecoration(hintText: 'DELETE', border: OutlineInputBorder(), isDense: true),
+              ),
             ],
-          ],
+          ),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: typed.text.trim() == 'DELETE' ? () => Navigator.pop(ctx, true) : null,
+            child: const Text('Delete permanently'),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+  typed.dispose();
+  return confirmed == true;
 }
 
 /// A search box that matches the rest of the portal.

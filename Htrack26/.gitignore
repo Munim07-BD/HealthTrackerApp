@@ -43,3 +43,7 @@ $RECYCLE.BIN/
 # ---- Local backups / archives ----
 source_backup_*/
 *_backup*/
+
+# ---- Large model weights (ml/donut/download_model.py fetches them) ----
+ml/donut/model/*.safetensors
+ml/donut/model/*.part

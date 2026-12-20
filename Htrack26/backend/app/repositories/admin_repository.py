@@ -2,7 +2,6 @@ from sqlalchemy import Select, delete, func, or_, select
 
 from app.entities import (
     Admin,
-    AdminAuditEntry,
     AdminSession,
     Doctor,
     DoctorSession,
@@ -59,41 +58,6 @@ class AdminSessionRepository(BaseRepository[AdminSession]):
         if keep_token_hash:
             stmt = stmt.where(AdminSession.token_hash != keep_token_hash)
         self.db.execute(stmt)
-
-
-class AdminAuditRepository(BaseRepository[AdminAuditEntry]):
-    entity = AdminAuditEntry
-
-    def record(
-        self,
-        admin_id: int | None,
-        admin_name: str,
-        action: str,
-        message: str,
-        target_type: str | None = None,
-        target_id: int | None = None,
-    ) -> None:
-        """Stage an entry; it is committed with the surrounding unit of work."""
-        self.db.add(
-            AdminAuditEntry(
-                admin_id=admin_id,
-                admin_name=admin_name[:120],
-                action=action,
-                target_type=target_type,
-                target_id=target_id,
-                message=message[:500],
-            )
-        )
-
-    def page(
-        self, limit: int, offset: int, target_type: str | None = None, target_id: int | None = None
-    ) -> Page[AdminAuditEntry]:
-        stmt = select(AdminAuditEntry).order_by(AdminAuditEntry.created_at.desc(), AdminAuditEntry.id.desc())
-        if target_type:
-            stmt = stmt.where(AdminAuditEntry.target_type == target_type)
-        if target_id is not None:
-            stmt = stmt.where(AdminAuditEntry.target_id == target_id)
-        return self.paginate(stmt, limit, offset)
 
 
 class ScheduleRepository(BaseRepository[PrescriptionAccessSchedule]):

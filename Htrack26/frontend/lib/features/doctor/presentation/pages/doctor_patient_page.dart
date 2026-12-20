@@ -53,6 +53,7 @@ class _DoctorPatientPageState extends State<DoctorPatientPage> {
         final team = mapList(data['care_team']);
         final shared = (access['test_names'] as List).join(', ');
         final hours = AccessHours.from(data['prescription_access']);
+        final reportHours = AccessHours.from(data['report_access']);
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -120,9 +121,30 @@ class _DoctorPatientPageState extends State<DoctorPatientPage> {
                 onTap: () => context.go('/doctor/patients/${widget.patientId}/prescriptions'),
               ),
             ),
+            const SectionLabel('Medical reports'),
+            Card(
+              color: Colors.white,
+              elevation: 0,
+              margin: EdgeInsets.zero,
+              child: ListTile(
+                leading: Icon(
+                  reportHours.openNow ? Icons.description_outlined : Icons.lock_clock_outlined,
+                  color: reportHours.openNow ? Colors.teal : Colors.blueGrey,
+                ),
+                title: const Text('Uploaded reports', style: TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(
+                  '${reportHours.stateLabel} · ${reportHours.nextChange}\n'
+                  'Your hours: ${reportHours.summary}',
+                ),
+                isThreeLine: true,
+                trailing: StatusChip.auto(reportHours.stateLabel),
+                onTap: () => context.go('/doctor/patients/${widget.patientId}/reports'),
+              ),
+            ),
             const SizedBox(height: 6),
             const HintText(
-              'You can open prescriptions only inside the hours an admin set for you.',
+              'You can open prescriptions and reports only if an admin gave you that access, '
+              'and only inside the hours they set.',
               icon: Icons.schedule_outlined,
             ),
             const SectionLabel('Care team'),

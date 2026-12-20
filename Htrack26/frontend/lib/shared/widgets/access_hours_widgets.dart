@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/utils/formatters.dart';
 
-/// Reads the `prescription_access` object the API returns for doctors and admins:
-/// `{source, enabled, timezone, windows, summary, open_now, opens_at, closes_at}`.
+/// Reads the `prescription_access` (or `report_access`) object the API returns:
+/// `{source, enabled, prescriptions, reports, timezone, windows, summary, open_now, opens_at, closes_at}`.
 class AccessHours {
   final Map<String, dynamic> data;
 
@@ -15,6 +15,8 @@ class AccessHours {
   String get source => '${data['source'] ?? 'none'}';
   bool get enabled => data['enabled'] == true;
   bool get openNow => data['open_now'] == true;
+  bool get prescriptions => data['prescriptions'] == true;
+  bool get reports => data['reports'] == true;
   bool get hasHours => source != 'none';
   String get summary => '${data['summary'] ?? 'No hours set'}';
   String get timezone => '${data['timezone'] ?? ''}';
@@ -32,7 +34,7 @@ class AccessHours {
       return data['closes_at'] == null ? 'No closing time' : 'Until ${Fmt.weekdayTime(data['closes_at'])}';
     }
     if (!hasHours) return 'No hours have been set';
-    if (!enabled) return 'Prescription access is turned off';
+    if (!enabled) return 'Access is turned off';
     return data['opens_at'] == null ? 'No upcoming opening' : 'Opens ${Fmt.weekdayTime(data['opens_at'])}';
   }
 

@@ -58,16 +58,6 @@ class AdminPatientView(ViewModel):
     created_at: datetime
 
 
-class AuditEntryView(ViewModel):
-    id: int
-    admin_name: str
-    action: str
-    target_type: str | None
-    target_id: int | None
-    message: str
-    created_at: datetime
-
-
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
@@ -76,6 +66,8 @@ def schedule_view(schedule: ResolvedSchedule) -> dict:
     return {
         "source": schedule.source,
         "enabled": schedule.enabled,
+        "prescriptions": schedule.prescriptions,
+        "reports": schedule.reports,
         "timezone": schedule.timezone,
         "windows": schedule.windows,
         "summary": schedule.summary,
@@ -103,7 +95,7 @@ def admin_login_view(result: AdminLoginResult) -> dict:
         "Login successful.",
         access_token=result.access_token,
         token_type="bearer",
-        expires_at=result.expires_at.isoformat(),
+        expires_at=result.expires_at.isoformat() if result.expires_at else None,
         role="admin",
         admin=render(AdminView, result.admin),
     )
@@ -138,7 +130,6 @@ def doctor_detail_view(detail: DoctorDetail) -> dict:
             "notes_written": detail.notes_written,
             "referrals_sent": detail.referrals_sent,
         },
-        activity=render_many(AuditEntryView, detail.activity),
     )
 
 
@@ -182,7 +173,6 @@ def patient_detail_view(detail: PatientDetail) -> dict:
             }
             for item in detail.doctors_with_access
         ],
-        activity=render_many(AuditEntryView, detail.activity),
     )
 
 
@@ -217,5 +207,4 @@ def dashboard_view(data: Dashboard) -> dict:
         },
         pending_doctors=[doctor_view(d) for d in data.pending_doctors],
         pending_admins=data.pending_admins,
-        recent_activity=render_many(AuditEntryView, data.recent_activity),
     )

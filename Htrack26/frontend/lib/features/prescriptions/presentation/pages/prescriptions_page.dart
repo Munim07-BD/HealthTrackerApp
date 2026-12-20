@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
@@ -158,6 +159,15 @@ class _PrescriptionsPageState extends State<PrescriptionsPage> {
                 tooltip: 'Refresh prescriptions',
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => context.go('/prescriptions/read'),
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: const Text('Read a prescription photo'),
+            ),
           ),
           const SizedBox(height: 8),
           Text(

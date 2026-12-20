@@ -15,6 +15,9 @@ class _AuthPageState extends State<AuthPage> {
   String role = ApiService.rolePatient;
   bool get isDoctor => role == ApiService.roleDoctor;
   bool get isAdmin => role == ApiService.roleAdmin;
+
+  /// Doctors and admins sign in with an email address.
+  bool get usesEmail => isDoctor || isAdmin;
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
   bool isSubmitting = false;
@@ -479,13 +482,13 @@ class _AuthPageState extends State<AuthPage> {
                           const SizedBox(height: 16),
                           _field(
                             controller: _emailController,
-                            label: isDoctor || isAdmin
+                            label: usesEmail
                                 ? 'Email address'
                                 : 'Email address (optional)',
                             icon: Icons.email_outlined,
                             keyboardType: TextInputType.emailAddress,
                             validator: (value) =>
-                                _validateEmail(value, required: isDoctor || isAdmin),
+                                _validateEmail(value, required: usesEmail),
                           ),
                           const SizedBox(height: 16),
                           if (!isAdmin)
@@ -532,7 +535,7 @@ class _AuthPageState extends State<AuthPage> {
                           ],
                         ],
 
-                        if (isLogin && (isDoctor || isAdmin))
+                        if (isLogin && usesEmail)
                           _field(
                             controller: _emailController,
                             label: 'Email address',
@@ -542,7 +545,7 @@ class _AuthPageState extends State<AuthPage> {
                                 _validateEmail(value, required: true),
                           ),
 
-                        if (isLogin && !isDoctor && !isAdmin)
+                        if (isLogin && !usesEmail)
                           _field(
                             controller: _patientCodeController,
                             label: 'Patient ID (e.g. HT26-01)',

@@ -1,9 +1,8 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import (
     as_utc,
@@ -24,7 +23,7 @@ from app.services.patient_service import PatientService
 @dataclass(frozen=True)
 class LoginResult:
     access_token: str
-    expires_at: datetime
+    expires_at: datetime | None
     patient: Patient
 
 
@@ -45,11 +44,11 @@ class AuthService:
             raise ForbiddenError("This patient account has been deactivated. Contact the Htrack26 team for help.")
 
         token = generate_token()
-        expires_at = utc_now() + timedelta(days=settings.session_days)
+        # Logins never expire: they last until log out, a password change or deactivation.
         self.sessions.save(
-            PatientSession(patient_id=patient.id, token_hash=hash_token(token), expires_at=expires_at)
+            PatientSession(patient_id=patient.id, token_hash=hash_token(token), expires_at=None)
         )
-        return LoginResult(access_token=token, expires_at=expires_at, patient=patient)
+        return LoginResult(access_token=token, expires_at=None, patient=patient)
 
     def authenticate(self, token: str) -> CurrentPatient:
         found = self.sessions.get_with_active_patient(hash_token(token))
@@ -57,8 +56,9 @@ class AuthService:
             raise UnauthorizedError("Invalid login session.")
 
         session, patient = found
-        expires_at = as_utc(session.expires_at)
-        if expires_at <= utc_now():
+        # Sessions from before logins became permanent may still carry a date.
+        expires_at = as_utc(session.expires_at) if session.expires_at is not None else None
+        if expires_at is not None and expires_at <= utc_now():
             raise UnauthorizedError("Session expired. Please log in again.")
 
         return CurrentPatient(

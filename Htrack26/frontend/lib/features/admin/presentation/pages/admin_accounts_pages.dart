@@ -83,7 +83,7 @@ class _AdminAdminsPageState extends State<AdminAdminsPage> {
               children: [
                 const Expanded(
                   child: HintText(
-                    'Admins can approve doctors, set prescription access hours and manage accounts. '
+                    'Admins can approve doctors, give prescription and report access and manage accounts. '
                     'At least one admin always stays active.',
                   ),
                 ),
@@ -363,8 +363,6 @@ class _AdminAccountPageState extends State<AdminAccountPage> {
               ),
             ],
           ),
-          const SectionLabel('Session'),
-          InfoCard({'This login expires': Fmt.dateTime(me['expires_at'])}),
           const SectionLabel('Change password'),
           Card(
             color: Colors.white,

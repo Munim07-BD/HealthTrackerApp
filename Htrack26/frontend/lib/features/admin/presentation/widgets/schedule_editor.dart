@@ -52,9 +52,10 @@ int _parse(String hhmm) {
 String _format(int minutes) =>
     '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
 
-/// Edits weekly prescription access hours: on/off, time zone and per-day windows.
+/// Edits a doctor's weekly access hours: what they open (saved prescriptions,
+/// medical reports or both), the time zone and per-day windows.
 ///
-/// [initial] is `{enabled, timezone, windows}` as the API returns it.
+/// [initial] is `{enabled, prescriptions, reports, timezone, windows}` as the API returns it.
 /// [onSave] receives the body for `PUT .../prescription-access`.
 class ScheduleEditor extends StatefulWidget {
   final Map<String, dynamic>? initial;
@@ -82,7 +83,9 @@ class ScheduleEditor extends StatefulWidget {
 }
 
 class _ScheduleEditorState extends State<ScheduleEditor> {
-  late bool _enabled;
+  late bool _prescriptions;
+  late bool _reports;
+  bool get _enabled => _prescriptions || _reports;
   late String _timezone;
   late List<_Range> _ranges;
   bool _saving = false;
@@ -94,7 +97,10 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
     super.initState();
     final initial = widget.initial;
     final windows = mapList(initial?['windows']);
-    _enabled = initial == null ? true : initial['enabled'] != false;
+    final enabled = initial == null ? true : initial['enabled'] != false;
+    // Older schedules have no flags: "enabled" meant prescriptions.
+    _prescriptions = enabled && (initial?['prescriptions'] ?? true) != false;
+    _reports = enabled && initial?['reports'] == true;
     _timezone = '${initial?['timezone'] ?? ''}'.trim();
     if (_timezone.isEmpty) _timezone = widget.defaultTimezone;
     _ranges = windows.isEmpty ? _weekdays9to5() : windows.map(_Range.fromJson).toList();
@@ -185,7 +191,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       return 'Choose a time zone from the list.';
     }
     if (_enabled && _ranges.isEmpty) {
-      return 'Add at least one time window, or turn prescription access off.';
+      return 'Add at least one time window, or turn off both prescriptions and medical reports.';
     }
     for (var d = 0; d < 7; d++) {
       final day = _ranges.where((r) => r.day == d).toList()..sort((a, b) => a.start.compareTo(b.start));
@@ -215,6 +221,8 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
       final sorted = [..._ranges]..sort((a, b) => a.day != b.day ? a.day.compareTo(b.day) : a.start.compareTo(b.start));
       await widget.onSave({
         'enabled': _enabled,
+        'prescriptions': _prescriptions,
+        'reports': _reports,
         'timezone': _timezone,
         'windows': [for (final r in sorted) r.toJson()],
       });
@@ -237,16 +245,27 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Text('What the doctor can open', style: TextStyle(fontWeight: FontWeight.w600)),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              value: _enabled,
-              onChanged: _saving ? null : (value) => _change(() => _enabled = value),
-              title: const Text('Allow prescription access'),
-              subtitle: Text(
-                _enabled
-                    ? 'Prescriptions can be opened only inside the hours below.'
-                    : 'Prescriptions can never be opened while this is off.',
-              ),
+              value: _prescriptions,
+              onChanged: _saving ? null : (value) => _change(() => _prescriptions = value),
+              secondary: const Icon(Icons.receipt_long_outlined),
+              title: const Text('Saved prescriptions'),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _reports,
+              onChanged: _saving ? null : (value) => _change(() => _reports = value),
+              secondary: const Icon(Icons.description_outlined),
+              title: const Text('Medical reports'),
+              subtitle: const Text('The PDFs and photos of lab reports the patient uploaded.'),
+            ),
+            Text(
+              _enabled
+                  ? 'These can be opened only inside the hours below, and only for patients who share data with the doctor.'
+                  : 'Nothing can be opened while both are off.',
+              style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
             ),
             const SizedBox(height: 8),
             _TimezoneField(

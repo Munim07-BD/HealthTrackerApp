@@ -1,9 +1,10 @@
 """Admin registration and session management."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.controllers.deps import AdminUser, Credentials, service
 from app.core.exceptions import UnauthorizedError
+from app.core.rate_limit import guarded_login
 from app.models.admin import AdminCreate, AdminLogin, PasswordChange
 from app.services.admin_auth_service import AdminAuthService
 from app.views.admin import admin_login_view, current_admin_view
@@ -21,8 +22,8 @@ def register(data: AdminCreate, auth: AdminAuthService = service(AdminAuthServic
 
 
 @router.post("/login")
-def login(data: AdminLogin, auth: AdminAuthService = service(AdminAuthService)):
-    return admin_login_view(auth.login(data))
+def login(request: Request, data: AdminLogin, auth: AdminAuthService = service(AdminAuthService)):
+    return admin_login_view(guarded_login(request, "admin", data.email, lambda: auth.login(data)))
 
 
 @router.get("/me")

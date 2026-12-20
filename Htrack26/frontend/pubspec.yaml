@@ -39,6 +39,7 @@ dependencies:
   file_picker: ^13.4.1
   http: ^1.6.0
   http_parser: ^4.1.2
+  fl_chart: ^1.3.2
   shared_preferences: ^2.5.6
   path_provider: ^2.1.6
   open_filex: ^5.0.0
@@ -64,6 +65,25 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Bundled so the web app needs no internet: without a local "Roboto",
+  # Flutter web downloads it from fonts.gstatic.com at start-up.
+  # Licence: assets/fonts/Roboto-LICENSE.txt (Apache 2.0).
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-light.ttf
+          weight: 300
+        - asset: assets/fonts/Roboto-regular.ttf
+        - asset: assets/fonts/Roboto-italic.ttf
+          style: italic
+        - asset: assets/fonts/Roboto-medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-bolditalic.ttf
+          weight: 700
+          style: italic
 
   # To add assets to your application, add an assets section, like this:
   # assets:

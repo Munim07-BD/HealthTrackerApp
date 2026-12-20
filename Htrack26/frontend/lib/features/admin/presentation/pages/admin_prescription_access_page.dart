@@ -8,7 +8,7 @@ import 'package:htrack26/features/admin/presentation/widgets/schedule_editor.dar
 import 'package:htrack26/shared/widgets/access_hours_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
-/// The default prescription access hours, and every approved doctor's hours.
+/// The default access hours for prescriptions and medical reports, and every approved doctor's hours.
 class AdminPrescriptionAccessPage extends StatefulWidget {
   const AdminPrescriptionAccessPage({super.key});
 
@@ -46,7 +46,7 @@ class _AdminPrescriptionAccessPageState extends State<AdminPrescriptionAccessPag
     final ok = await confirmAction(
       context,
       title: 'Remove the default hours?',
-      message: 'Doctors without their own hours will no longer be able to open any prescriptions '
+      message: 'Doctors without their own hours will no longer be able to open any prescriptions or reports '
           'until you set default hours again.',
       confirmLabel: 'Remove default hours',
       destructive: true,
@@ -177,17 +177,18 @@ class _HowItWorks extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'When can doctors open saved prescriptions?',
+              'When can doctors open saved prescriptions and medical reports?',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             SizedBox(height: 8),
             HintText('Only approved, active doctors, and only for patients who currently share data with them.',
                 icon: Icons.verified_user_outlined),
             SizedBox(height: 6),
-            HintText('Only inside the hours set here (the default) or on the doctor\'s own page.',
+            HintText('Only what you turn on (prescriptions, medical reports or both), and only inside the hours '
+                'set here (the default) or on the doctor\'s own page.',
                 icon: Icons.schedule_outlined),
             SizedBox(height: 6),
-            HintText('Every time a doctor opens prescriptions, it is written to the patient\'s access log.',
+            HintText('Every time a doctor opens prescriptions or a report, it is written to the patient\'s access log.',
                 icon: Icons.visibility_outlined),
           ],
         ),

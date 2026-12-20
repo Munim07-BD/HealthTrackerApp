@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:htrack26/core/services/api_service.dart';
+import 'package:htrack26/shared/widgets/account_widgets.dart';
 
 class ShellDestination {
   final String title;
@@ -20,20 +23,24 @@ const List<ShellDestination> patientDestinations = [
   ShellDestination('Medical History', Icons.history, '/history'),
   ShellDestination('Doctor Access', Icons.share_outlined, '/sharing'),
   ShellDestination('My Profile', Icons.person_outline, '/profile'),
+  ShellDestination('Notifications', Icons.notifications_outlined, '/notifications'),
+  ShellDestination('Medicines', Icons.medication_outlined, '/medicines'),
 ];
 
 const List<ShellDestination> doctorDestinations = [
   ShellDestination('Patients', Icons.people_alt_outlined, '/doctor'),
   ShellDestination('Referrals', Icons.forward_to_inbox_outlined, '/doctor/referrals'),
   ShellDestination('Profile', Icons.badge_outlined, '/doctor/profile'),
+  ShellDestination('Notifications', Icons.notifications_outlined, '/doctor/notifications'),
+  ShellDestination('Prescription Reader', Icons.document_scanner_outlined, '/doctor/prescription-reader'),
+  ShellDestination('Medicines', Icons.medication_outlined, '/doctor/medicines'),
 ];
 
 const List<ShellDestination> adminDestinations = [
   ShellDestination('Dashboard', Icons.space_dashboard_outlined, '/admin'),
   ShellDestination('Doctors', Icons.medical_services_outlined, '/admin/doctors'),
-  ShellDestination('Prescription Access', Icons.schedule_outlined, '/admin/prescription-access'),
+  ShellDestination('Record Access', Icons.schedule_outlined, '/admin/prescription-access'),
   ShellDestination('Patients', Icons.people_alt_outlined, '/admin/patients'),
-  ShellDestination('Activity Log', Icons.history_outlined, '/admin/activity'),
   ShellDestination('Admins', Icons.admin_panel_settings_outlined, '/admin/admins'),
   ShellDestination('My Account', Icons.manage_accounts_outlined, '/admin/account'),
 ];
@@ -61,6 +68,13 @@ class HtrackShell extends StatelessWidget {
   String? get _portalLabel {
     if (identical(destinations, doctorDestinations)) return 'DOCTOR PORTAL';
     if (identical(destinations, adminDestinations)) return 'ADMIN PORTAL';
+    return null;
+  }
+
+  /// Where the bell in the top bar leads, for portals that have notifications.
+  String? get _notificationsRoute {
+    if (identical(destinations, patientDestinations)) return '/notifications';
+    if (identical(destinations, doctorDestinations)) return '/doctor/notifications';
     return null;
   }
 
@@ -140,6 +154,11 @@ class HtrackShell extends StatelessWidget {
           appBar: AppBar(
             title: Text(title ?? destinations[selectedIndex].title),
             actions: [
+              if (_notificationsRoute != null)
+                NotificationBell(
+                  route: _notificationsRoute!,
+                  doctor: identical(destinations, doctorDestinations),
+                ),
               IconButton(
                 tooltip: 'Logout',
                 icon: const Icon(Icons.logout),
@@ -179,7 +198,7 @@ class HtrackShell extends StatelessWidget {
               color: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: const Text(
-                'Project done by Avishek, Munim and Kabir',
+                'Project done by Avishek, Munim and Anindya',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
@@ -188,30 +207,101 @@ class HtrackShell extends StatelessWidget {
           body: Row(
             children: [
               if (isDesktop)
-                Container(
-                  width: 250,
+                // A Material (not a coloured Container) so the menu's selected
+                // highlight and tap ripple are painted.
+                Material(
                   color: Colors.white,
-                  child: SafeArea(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(22),
-                          child: _brand(size: 26),
-                        ),
-                        Expanded(
-                          child: _buildNavigation(context, drawerMode: false),
-                        ),
-                      ],
+                  child: SizedBox(
+                    width: 250,
+                    child: SafeArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(22),
+                            child: _brand(size: 26),
+                          ),
+                          Expanded(
+                            child: _buildNavigation(context, drawerMode: false),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               if (isDesktop) const VerticalDivider(width: 1, thickness: 1),
-              Expanded(child: child),
+              Expanded(child: TermsGate(child: child)),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+
+/// Bell with the number of unread notifications; opens the notifications page.
+/// Checks again every minute and says so when new ones arrive.
+class NotificationBell extends StatefulWidget {
+  final String route;
+  final bool doctor;
+
+  const NotificationBell({super.key, required this.route, this.doctor = false});
+
+  @override
+  State<NotificationBell> createState() => _NotificationBellState();
+}
+
+class _NotificationBellState extends State<NotificationBell> {
+  int _unread = ApiService.lastUnreadSeen ?? 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _timer = Timer.periodic(const Duration(seconds: 60), (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final response = widget.doctor
+          ? await ApiService.doctorRequest('notifications', query: {'limit': '1'})
+          : await ApiService.patientRequest('notifications', query: {'limit': '1'});
+      if (!mounted) return;
+      final unread = (response['unread'] as num?)?.toInt() ?? 0;
+      // Remembered across pages so a page change doesn't announce it again.
+      final previous = ApiService.lastUnreadSeen;
+      ApiService.lastUnreadSeen = unread;
+      setState(() => _unread = unread);
+      if (previous != null && unread > previous) {
+        final fresh = unread - previous;
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+          content: Text('You have $fresh new notification${fresh == 1 ? '' : 's'}.'),
+          action: SnackBarAction(label: 'View', onPressed: () => context.go(widget.route)),
+        ));
+      }
+    } catch (_) {
+      // The bell is a convenience: pages show their own errors.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: _unread == 0 ? 'Notifications' : '$_unread unread notifications',
+      onPressed: () => context.go(widget.route),
+      icon: Badge(
+        isLabelVisible: _unread > 0,
+        label: Text(_unread > 99 ? '99+' : '$_unread'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
     );
   }
 }

@@ -107,6 +107,14 @@ def test_sharing_and_doctor_portal(client):
                        json={"test_name": "Glucose", "note": "Recheck in 3 months"}).status_code == 201
     detail = client.get(f"/api/doctor/patients/{pid}/test", headers=a, params={"name": "Glucose"}).json()
     assert detail["notes"][0]["note"] == "Recheck in 3 months"
+    # A doctor can delete their own note, and only their own.
+    extra = client.post(f"/api/doctor/patients/{pid}/notes", headers=a,
+                        json={"test_name": "Glucose", "note": "Typo note"}).json()["note"]["id"]
+    assert client.delete(f"/api/doctor/notes/{extra}", headers=b).status_code == 404
+    assert client.delete(f"/api/doctor/notes/{extra}", headers=a).status_code == 200
+    assert client.delete(f"/api/doctor/notes/{extra}", headers=a).status_code == 404
+    detail = client.get(f"/api/doctor/patients/{pid}/test", headers=a, params={"name": "Glucose"}).json()
+    assert [n["note"] for n in detail["notes"]] == ["Recheck in 3 months"]
     # Notes are private to the doctor who wrote them, and the patient's data stays scoped.
     assert client.get(f"/api/doctor/patients/{pid}", headers=b).status_code == 403
 

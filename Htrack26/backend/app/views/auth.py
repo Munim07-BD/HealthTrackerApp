@@ -9,7 +9,7 @@ def login_view(result: LoginResult) -> dict:
         "Login successful.",
         access_token=result.access_token,
         token_type="bearer",
-        expires_at=result.expires_at.isoformat(),
+        expires_at=result.expires_at.isoformat() if result.expires_at else None,
         patient=render(PatientView, result.patient, exclude={"created_at"}),
     )
 

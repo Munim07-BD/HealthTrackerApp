@@ -10,11 +10,14 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng \
+       libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies first so this layer is cached between code changes.
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-ocr.txt ./
+# requirements-ocr.txt: RapidOCR, which the prescription reader needs to find the
+# text lines in a photo (lab reports use Tesseract). libgl1/libglib2.0 are for OpenCV.
+RUN pip install -r requirements.txt -r requirements-ocr.txt
 
 # Application code
 COPY app ./app

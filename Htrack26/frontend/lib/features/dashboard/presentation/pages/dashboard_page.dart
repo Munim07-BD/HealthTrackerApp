@@ -49,6 +49,12 @@ class DashboardPage extends StatelessWidget {
       icon: Icons.person_outline,
       route: '/profile',
     ),
+    _DashboardItem(
+      title: 'Notifications',
+      description: 'Trend alerts and updates from your doctors.',
+      icon: Icons.notifications_outlined,
+      route: '/notifications',
+    ),
   ];
 
   @override

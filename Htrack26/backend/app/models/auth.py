@@ -7,7 +7,7 @@ class CurrentPatient(BaseModel):
     """The authenticated patient attached to a request."""
 
     patient_id: int
-    expires_at: datetime
+    expires_at: datetime | None = None  # None: the login never expires
     patient_code: str | None
     full_name: str
     email: str | None

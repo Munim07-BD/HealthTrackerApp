@@ -14,7 +14,10 @@ class DiagnosticResult(Base):
     report_id: Mapped[int | None] = mapped_column(
         ForeignKey("medical_reports.id", ondelete="SET NULL")
     )
+    # The standard name (see app.services.lab_names), so trends line up.
     test_name: Mapped[str] = mapped_column(String(100))
+    # The name as the report or the patient wrote it, e.g. "Hb" for Hemoglobin.
+    reported_name: Mapped[str | None] = mapped_column(String(100))
     value: Mapped[float]
     unit: Mapped[str] = mapped_column(String(40))
     test_date: Mapped[date]

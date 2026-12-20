@@ -1,5 +1,7 @@
 from fastapi import APIRouter, File, UploadFile
-from fastapi.responses import FileResponse
+from urllib.parse import quote
+
+from fastapi.responses import Response
 
 from app.controllers.deps import OwnedPatientId, PageQuery, service
 from app.core.config import settings
@@ -39,6 +41,20 @@ def list_reports(
     )
 
 
+@router.delete("/{report_id}")
+def delete_report(
+    patient_id: OwnedPatientId,
+    report_id: int,
+    reports: ReportService = service(ReportService),
+):
+    removed = reports.delete(patient_id, report_id)
+    return success(
+        "Report deleted." + (f" {removed} value(s) read from it were deleted too." if removed else ""),
+        report_id=report_id,
+        deleted_results=removed,
+    )
+
+
 @router.get("/{report_id}/view")
 def view_report(
     patient_id: OwnedPatientId,
@@ -46,9 +62,13 @@ def view_report(
     reports: ReportService = service(ReportService),
 ):
     report = reports.get_owned(patient_id, report_id)
-    return FileResponse(
-        path=reports.file_path(report),
+    # Files are encrypted at rest, so they are decrypted here rather than streamed from disk.
+    name = report.original_filename
+    disposition = f"inline; filename*=utf-8''{quote(name)}"
+    if name.isascii() and '"' not in name:
+        disposition = f"inline; filename=\"{name}\"; filename*=utf-8''{quote(name)}"
+    return Response(
+        content=reports.read_content(report),
         media_type=report.file_type,
-        filename=report.original_filename,
-        content_disposition_type="inline",
+        headers={"Content-Disposition": disposition, "Cache-Control": "no-store"},
     )

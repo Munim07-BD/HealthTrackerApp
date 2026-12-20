@@ -1,7 +1,8 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
 from app.controllers.deps import Credentials, CurrentUser, service
 from app.core.exceptions import UnauthorizedError
+from app.core.rate_limit import guarded_login
 from app.models.patient import PatientAccountCreate, PatientCreate, PatientLogin
 from app.services.auth_service import AuthService
 from app.services.patient_service import PatientService
@@ -18,8 +19,8 @@ def register(data: PatientAccountCreate, auth: AuthService = service(AuthService
 
 
 @router.post("/login")
-def login(data: PatientLogin, auth: AuthService = service(AuthService)):
-    return login_view(auth.login(data))
+def login(request: Request, data: PatientLogin, auth: AuthService = service(AuthService)):
+    return login_view(guarded_login(request, "patient", data.patient_code, lambda: auth.login(data)))
 
 
 @router.get("/me")

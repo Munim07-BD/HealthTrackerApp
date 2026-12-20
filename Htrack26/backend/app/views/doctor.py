@@ -11,12 +11,13 @@ from app.services.doctor_portal_service import (
     PatientCard,
     PatientOverview,
     PatientPrescriptions,
+    PatientReports,
     TestDetail,
     TestSummary,
 )
-from app.services.prescription_access_service import ResolvedSchedule
+from app.services.prescription_access_service import PRESCRIPTIONS, REPORTS, ResolvedSchedule
 from app.services.sharing_service import SharingOverview
-from app.views.records import PrescriptionView
+from app.views.records import PrescriptionView, ReportView
 from app.views.response import ViewModel, render, render_many, success
 
 
@@ -80,7 +81,7 @@ def doctor_login_view(result: DoctorLoginResult) -> dict:
         "Login successful.",
         access_token=result.access_token,
         token_type="bearer",
-        expires_at=result.expires_at.isoformat(),
+        expires_at=result.expires_at.isoformat() if result.expires_at else None,
         role="doctor",
         doctor=render(DoctorView, result.doctor),
     )
@@ -165,6 +166,7 @@ def patient_overview_view(overview: PatientOverview) -> dict:
         ],
         care_team=render_many(DoctorPublicView, overview.care_team),
         prescription_access=prescription_access_view(overview.prescription_access),
+        report_access=prescription_access_view(overview.prescription_access, REPORTS),
     )
 
 
@@ -178,7 +180,14 @@ def test_detail_view(detail: TestDetail) -> dict:
         trend=summary.trend.label,
         rules=[asdict(rule) for rule in summary.trend.rules],
         results=[
-            {"id": r.id, "value": r.value, "unit": r.unit, "test_date": r.test_date.isoformat()}
+            {
+                "id": r.id,
+                "value": r.value,
+                "unit": r.unit,
+                "test_date": r.test_date.isoformat(),
+                "reference_low": r.reference_low,
+                "reference_high": r.reference_high,
+            }
             for r in summary.results
         ],
         notes=render_many(NoteView, detail.notes),
@@ -189,19 +198,42 @@ def referrals_view(infos: list[GrantInfo]) -> dict:
     return success(referrals=[grant_view(info) for info in infos])
 
 
-def prescription_access_view(schedule: ResolvedSchedule) -> dict:
-    """The doctor's own prescription access hours, as an admin set them."""
+def prescription_access_view(schedule: ResolvedSchedule, kind: str = PRESCRIPTIONS) -> dict:
+    """The doctor's own access hours, as an admin set them. ``open_now`` and
+    ``message`` are about ``kind``: prescriptions, or medical reports."""
     return {
         "source": schedule.source,
-        "enabled": schedule.enabled,
+        "enabled": schedule.allows(kind),
+        "prescriptions": schedule.prescriptions,
+        "reports": schedule.reports,
         "timezone": schedule.timezone,
         "windows": schedule.windows,
         "summary": schedule.summary,
-        "open_now": schedule.open_now,
-        "opens_at": schedule.opens_at.isoformat() if schedule.opens_at else None,
-        "closes_at": schedule.closes_at.isoformat() if schedule.closes_at else None,
-        "message": None if schedule.open_now else schedule.closed_message,
+        "open_now": schedule.open_for(kind),
+        "opens_at": schedule.opens_at.isoformat() if schedule.opens_at and schedule.allows(kind) else None,
+        "closes_at": schedule.closes_at.isoformat() if schedule.closes_at and schedule.allows(kind) else None,
+        "message": None if schedule.open_for(kind) else schedule.closed_message_for(kind),
     }
+
+
+def my_access_view(schedule: ResolvedSchedule) -> dict:
+    """Both kinds, for the doctor's own account page."""
+    return {
+        **prescription_access_view(schedule, PRESCRIPTIONS),
+        "report_access": prescription_access_view(schedule, REPORTS),
+    }
+
+
+def reports_view(result: PatientReports) -> dict:
+    page = result.page
+    return success(
+        patient=render(SharedPatientView, result.patient),
+        report_access=prescription_access_view(result.access, REPORTS),
+        total_reports=page.total,
+        limit=page.limit,
+        offset=page.offset,
+        reports=render_many(ReportView, page.items),
+    )
 
 
 def prescriptions_view(result: PatientPrescriptions) -> dict:

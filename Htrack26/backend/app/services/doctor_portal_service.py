@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, ensure_found
 from app.core.security import utc_now
-from app.entities import AccessGrant, DiagnosticResult, Doctor, DoctorNote, Patient, Prescription
+from app.entities import AccessGrant, DiagnosticResult, Doctor, DoctorNote, MedicalReport, Patient, Prescription
 from app.entities.access import KIND_COLLEAGUE, KIND_REFERRAL, STATUS_ACTIVE, STATUS_PENDING
 from app.models.doctor import CurrentDoctor, NoteCreate, ReferralCreate
 from app.repositories.doctor_repository import (
@@ -23,7 +23,13 @@ from app.repositories.doctor_repository import (
 )
 from app.repositories.base import Page
 from app.repositories.patient_repository import PatientRepository
-from app.repositories.record_repositories import DiagnosticResultRepository, PrescriptionRepository
+from app.repositories.record_repositories import (
+    DiagnosticResultRepository,
+    MedicalReportRepository,
+    PrescriptionRepository,
+)
+from app.entities.notification import KIND_CARE_TEAM, KIND_REFERRAL as NOTE_REFERRAL
+from app.services.notification_service import NotificationService
 from app.services.access_service import (
     AccessResolver,
     DoctorAccess,
@@ -31,7 +37,13 @@ from app.services.access_service import (
     GrantInfo,
     doctor_display_name,
 )
-from app.services.prescription_access_service import PrescriptionAccessService, ResolvedSchedule
+from app.services.prescription_access_service import (
+    PRESCRIPTIONS,
+    REPORTS,
+    PrescriptionAccessService,
+    ResolvedSchedule,
+)
+from app.services.report_service import ReportService
 from app.services.trend_analysis import TrendResult, analyze_results
 
 ENDING_SOON = timedelta(days=2)
@@ -76,6 +88,13 @@ class PatientPrescriptions:
 
 
 @dataclass(frozen=True)
+class PatientReports:
+    patient: Patient
+    page: Page[MedicalReport]
+    access: ResolvedSchedule
+
+
+@dataclass(frozen=True)
 class TestDetail:
     patient: Patient
     access: DoctorAccess
@@ -95,6 +114,7 @@ class DoctorPortalService:
         self.log = AccessLogRepository(db)
         self.resolver = AccessResolver(db)
         self.hours = PrescriptionAccessService(db)
+        self.notifications = NotificationService(db)
 
     @property
     def _me(self) -> str:
@@ -153,6 +173,14 @@ class DoctorPortalService:
             )
         )
 
+    def delete_note(self, note_id: int) -> None:
+        """Delete one of this doctor's own notes. Other doctors' notes look like missing ones."""
+        note = self.notes.get(note_id)
+        if note is not None and note.doctor_id != self.doctor.doctor_id:
+            note = None
+        self.db.delete(ensure_found(note, "This note was not found."))
+        self.db.commit()
+
     # --- prescriptions (only inside the hours an admin set) -------------------
 
     def prescription_access(self) -> ResolvedSchedule:
@@ -161,13 +189,38 @@ class DoctorPortalService:
     def prescriptions(self, patient_id: int, limit: int, offset: int) -> PatientPrescriptions:
         """A patient's saved prescriptions: needs the patient's active grant AND open hours."""
         patient, _ = self._require_access(patient_id)
-        schedule = self.hours.resolve(self.doctor.doctor_id)
-        if not schedule.open_now:
-            raise ForbiddenError(schedule.closed_message)
+        schedule = self._open_hours(PRESCRIPTIONS)
         page = PrescriptionRepository(self.db).page_by_patient(patient_id, limit, offset)
         self.log.record(patient_id, "doctor", f"{self._me} viewed your prescriptions.")
         self.db.commit()
         return PatientPrescriptions(patient, page, schedule)
+
+    # --- medical reports (only if an admin allowed them, inside the same hours) --
+
+    def _open_hours(self, kind: str) -> ResolvedSchedule:
+        schedule = self.hours.resolve(self.doctor.doctor_id)
+        if not schedule.open_for(kind):
+            raise ForbiddenError(schedule.closed_message_for(kind))
+        return schedule
+
+    def reports(self, patient_id: int, limit: int, offset: int) -> PatientReports:
+        """A patient's uploaded reports: needs the patient's active grant, report access AND open hours."""
+        patient, _ = self._require_access(patient_id)
+        schedule = self._open_hours(REPORTS)
+        page = MedicalReportRepository(self.db).page_by_patient(patient_id, limit, offset)
+        self.log.record(patient_id, "doctor", f"{self._me} viewed the list of your medical reports.")
+        self.db.commit()
+        return PatientReports(patient, page, schedule)
+
+    def report_file(self, patient_id: int, report_id: int) -> tuple[MedicalReport, bytes]:
+        self._require_access(patient_id)
+        self._open_hours(REPORTS)
+        reports = ReportService(self.db)
+        report = reports.get_owned(patient_id, report_id)
+        content = reports.read_content(report)
+        self.log.record(patient_id, "doctor", f"{self._me} opened your report {report.original_filename}.")
+        self.db.commit()
+        return report, content
 
     # --- colleagues and referrals -------------------------------------------
 
@@ -188,6 +241,17 @@ class DoctorPortalService:
             f"tests ({', '.join(parent.test_names)}) until {parent.expires_at:%d %b %Y}. "
             "You can end their access at any time.",
         )
+        self.notifications.notify_patient(
+            patient_id, KIND_CARE_TEAM, "New doctor in your care team",
+            f"{self._me} added {doctor_display_name(colleague)} to your care team. "
+            "You can end their access at any time.",
+            "/sharing",
+        )
+        self.notifications.notify_doctor(
+            colleague.id, KIND_CARE_TEAM, "Added to a care team",
+            f"{self._me} added you to a patient's care team ({', '.join(parent.test_names)}).",
+            f"/doctor/patients/{patient_id}",
+        )
         self.db.commit()
         return self.resolver.describe(grant)
 
@@ -205,6 +269,12 @@ class DoctorPortalService:
             "doctor",
             f"{self._me} asked to refer you to {doctor_display_name(colleague)}. "
             "Nothing is shared until you approve.",
+        )
+        self.notifications.notify_patient(
+            patient_id, NOTE_REFERRAL, "Referral needs your approval",
+            f"{self._me} suggests {doctor_display_name(colleague)} ({colleague.specialty}). "
+            "Nothing is shared until you approve.",
+            "/sharing",
         )
         self.db.commit()
         return self.resolver.describe(grant)

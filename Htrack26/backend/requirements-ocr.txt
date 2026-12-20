@@ -1,0 +1,6 @@
+# Offline OCR engine (RapidOCR). Always needed by the prescription reader, which
+# uses it to find the text lines in a photo; also reads lab reports when
+# Tesseract is not installed (e.g. running the backend directly on Windows).
+# The Docker image installs it.
+#   pip install -r requirements-ocr.txt
+rapidocr_onnxruntime

@@ -8,7 +8,7 @@ import 'package:htrack26/core/utils/formatters.dart';
 import 'package:htrack26/features/admin/presentation/widgets/admin_widgets.dart';
 import 'package:htrack26/shared/widgets/portal_widgets.dart';
 
-/// Patient accounts: search, and deactivate or reactivate them.
+/// Patient accounts: search, deactivate or reactivate, or delete them permanently.
 /// Admins see account details only, never medical content.
 class AdminPatientsPage extends StatefulWidget {
   const AdminPatientsPage({super.key});
@@ -129,43 +129,50 @@ class _AdminPatientPageState extends State<AdminPatientPage> {
   void _reload() => setState(() => _data = _load());
 
   Future<void> _deactivate(Map<String, dynamic> patient) async {
-    final note = await askNote(
+    final confirmed = await confirmAction(
       context,
       title: 'Deactivate ${patient['full_name']}?',
       message: 'They are logged out and cannot log in. Doctors can no longer see their data. '
           'Nothing is deleted, and you can reactivate the account later.',
-      label: 'Reason (optional, kept in the activity log)',
       confirmLabel: 'Deactivate',
       destructive: true,
     );
-    if (note == null || !mounted) return;
+    if (!confirmed || !mounted) return;
     await runAdminAction(
       context,
-      () => ApiService.adminRequest(
-        'patients/${widget.patientId}/deactivate',
-        method: 'POST',
-        body: {'note': note},
-      ),
+      () => ApiService.adminRequest('patients/${widget.patientId}/deactivate', method: 'POST'),
       onDone: _reload,
     );
   }
 
   Future<void> _reactivate(Map<String, dynamic> patient) async {
-    final note = await askNote(
+    final confirmed = await confirmAction(
       context,
       title: 'Reactivate ${patient['full_name']}?',
       message: 'They can log in again with their Patient ID and password.',
       confirmLabel: 'Reactivate',
     );
-    if (note == null || !mounted) return;
+    if (!confirmed || !mounted) return;
     await runAdminAction(
       context,
-      () => ApiService.adminRequest(
-        'patients/${widget.patientId}/reactivate',
-        method: 'POST',
-        body: {'note': note},
-      ),
+      () => ApiService.adminRequest('patients/${widget.patientId}/reactivate', method: 'POST'),
       onDone: _reload,
+    );
+  }
+
+  Future<void> _delete(Map<String, dynamic> patient) async {
+    final confirmed = await confirmPermanentDelete(
+      context,
+      title: 'Delete ${patient['full_name']}?',
+      message: 'This permanently deletes the patient account and everything in it: '
+          'reports and their files, test values, prescriptions, consultations, notifications '
+          'and all sharing with doctors. To stop them temporarily, deactivate the account instead.',
+    );
+    if (!confirmed || !mounted) return;
+    await runAdminAction(
+      context,
+      () => ApiService.adminRequest('patients/${widget.patientId}', method: 'DELETE'),
+      onDone: () => context.go('/admin/patients'),
     );
   }
 
@@ -203,20 +210,30 @@ class _AdminPatientPageState extends State<AdminPatientPage> {
               ],
             ),
             const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: active
-                  ? OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
-                      onPressed: () => _deactivate(patient),
-                      icon: const Icon(Icons.pause_circle_outline),
-                      label: const Text('Deactivate account'),
-                    )
-                  : FilledButton.tonalIcon(
-                      onPressed: () => _reactivate(patient),
-                      icon: const Icon(Icons.play_circle_outline),
-                      label: const Text('Reactivate account'),
-                    ),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                if (active)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+                    onPressed: () => _deactivate(patient),
+                    icon: const Icon(Icons.pause_circle_outline),
+                    label: const Text('Deactivate account'),
+                  )
+                else
+                  FilledButton.tonalIcon(
+                    onPressed: () => _reactivate(patient),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('Reactivate account'),
+                  ),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
+                  onPressed: () => _delete(patient),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: const Text('Delete account'),
+                ),
+              ],
             ),
             const SectionLabel('Account'),
             InfoCard({
@@ -270,8 +287,6 @@ class _AdminPatientPageState extends State<AdminPatientPage> {
                     onTap: () => context.go('/admin/doctors/${doctor['id']}'),
                   ),
                 ),
-            const SectionLabel('Admin activity for this patient'),
-            ActivityCard(mapList(data['activity']), emptyText: 'No admin actions yet.'),
           ],
         );
       },

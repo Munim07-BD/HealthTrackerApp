@@ -1,6 +1,5 @@
 """Everything an admin manages: doctors, prescription access hours, patients and admins.
 
-Every change is written to the admin audit log in the same commit as the change.
 Admins manage accounts; they never see patients' medical content.
 """
 
@@ -16,7 +15,6 @@ from app.core.security import utc_now
 from app.entities import (
     AccessGrant,
     Admin,
-    AdminAuditEntry,
     Consultation,
     DiagnosticResult,
     Doctor,
@@ -29,7 +27,6 @@ from app.entities.access import KIND_REFERRAL, STATUS_ACTIVE
 from app.entities.doctor import VERIFICATION_APPROVED, VERIFICATION_PENDING, VERIFICATION_REJECTED
 from app.models.admin import AdminCreate, CurrentAdmin, ScheduleUpdate
 from app.repositories.admin_repository import (
-    AdminAuditRepository,
     AdminDoctorRepository,
     AdminPatientRepository,
     AdminRepository,
@@ -39,13 +36,9 @@ from app.repositories.base import Page
 from app.repositories.doctor_repository import AccessGrantRepository
 from app.repositories.session_repository import SessionRepository
 from app.services.access_service import AccessResolver, doctor_display_name
+from app.services.account_service import AccountService
 from app.services.admin_auth_service import AdminAuthService
 from app.services.prescription_access_service import PrescriptionAccessService, ResolvedSchedule
-
-TARGET_DOCTOR = "doctor"
-TARGET_PATIENT = "patient"
-TARGET_ADMIN = "admin"
-TARGET_SETTINGS = "settings"
 
 
 @dataclass(frozen=True)
@@ -68,7 +61,6 @@ class DoctorDetail:
     active_patients: int
     notes_written: int
     referrals_sent: int
-    activity: list[AdminAuditEntry]
 
 
 @dataclass(frozen=True)
@@ -90,7 +82,6 @@ class PatientDetail:
     patient: Patient
     record_counts: dict[str, int]
     doctors_with_access: list[DoctorWithAccess]
-    activity: list[AdminAuditEntry]
 
 
 @dataclass(frozen=True)
@@ -111,7 +102,6 @@ class Dashboard:
     approved_doctors: int
     pending_doctors: list[Doctor]
     pending_admins: int
-    recent_activity: list[AdminAuditEntry]
 
 
 def _count(db: Session, entity, *where) -> int:
@@ -122,10 +112,6 @@ class _AdminServiceBase:
     def __init__(self, db: Session, admin: CurrentAdmin):
         self.db = db
         self.admin = admin
-        self.audit = AdminAuditRepository(db)
-
-    def _record(self, action: str, message: str, target_type: str | None = None, target_id: int | None = None):
-        self.audit.record(self.admin.admin_id, self.admin.full_name, action, message, target_type, target_id)
 
 
 # --- doctors and their prescription access ------------------------------------
@@ -159,7 +145,6 @@ class AdminDoctorService(_AdminServiceBase):
             active_patients=len(active_patients),
             notes_written=_count(self.db, DoctorNote, DoctorNote.doctor_id == doctor.id),
             referrals_sent=len(self.grants.created_by(doctor.id, KIND_REFERRAL)),
-            activity=self.audit.page(20, 0, TARGET_DOCTOR, doctor.id).items,
         )
 
     def access_overview(self) -> AccessOverview:
@@ -180,28 +165,15 @@ class AdminDoctorService(_AdminServiceBase):
         doctor.verification_status = VERIFICATION_APPROVED
         doctor.verified_at = utc_now()
         doctor.verification_note = note
-        self._record(
-            "doctor_approved",
-            f"Approved {doctor_display_name(doctor)} ({doctor.specialty}, licence {doctor.licence_number})."
-            + (f" Note: {note}" if note else ""),
-            TARGET_DOCTOR, doctor.id,
-        )
         return self._commit(doctor)
 
     def reject(self, doctor_id: int, note: str) -> Doctor:
         doctor = self._get(doctor_id)
         if doctor.verification_status == VERIFICATION_REJECTED:
             raise BadRequestError(f"{doctor_display_name(doctor)} is already rejected.")
-        was_approved = doctor.verification_status == VERIFICATION_APPROVED
         doctor.verification_status = VERIFICATION_REJECTED
         doctor.verified_at = None
         doctor.verification_note = note
-        self._record(
-            "doctor_rejected",
-            f"{'Withdrew the approval of' if was_approved else 'Rejected'} {doctor_display_name(doctor)}. "
-            f"Reason: {note}",
-            TARGET_DOCTOR, doctor.id,
-        )
         return self._commit(doctor)
 
     def reset_to_pending(self, doctor_id: int) -> Doctor:
@@ -211,8 +183,6 @@ class AdminDoctorService(_AdminServiceBase):
         doctor.verification_status = VERIFICATION_PENDING
         doctor.verified_at = None
         doctor.verification_note = None
-        self._record("doctor_review_reopened", f"Moved {doctor_display_name(doctor)} back to pending review.",
-                     TARGET_DOCTOR, doctor.id)
         return self._commit(doctor)
 
     # account
@@ -224,11 +194,6 @@ class AdminDoctorService(_AdminServiceBase):
         doctor.is_active = False
         doctor.verification_note = note
         self.doctors.delete_sessions(doctor.id)  # logged out everywhere, straight away
-        self._record(
-            "doctor_suspended",
-            f"Suspended {doctor_display_name(doctor)}." + (f" Reason: {note}" if note else ""),
-            TARGET_DOCTOR, doctor.id,
-        )
         return self._commit(doctor)
 
     def reactivate(self, doctor_id: int, note: str | None) -> Doctor:
@@ -237,24 +202,18 @@ class AdminDoctorService(_AdminServiceBase):
             raise BadRequestError(f"{doctor_display_name(doctor)} is not suspended.")
         doctor.is_active = True
         doctor.verification_note = note
-        self._record(
-            "doctor_reactivated",
-            f"Reactivated {doctor_display_name(doctor)}." + (f" Note: {note}" if note else ""),
-            TARGET_DOCTOR, doctor.id,
-        )
         return self._commit(doctor)
+
+    def delete(self, doctor_id: int) -> tuple[str, int]:
+        """Permanently delete a doctor. Returns their name and how many patients had shared with them."""
+        name = doctor_display_name(self._get(doctor_id))
+        return name, AccountService(self.db).erase_doctor(doctor_id, name)
 
     # prescription access hours
 
     def set_hours(self, doctor_id: int, data: ScheduleUpdate) -> ResolvedSchedule:
         doctor = self._get(doctor_id)
         self.hours.set_custom(doctor.id, data, self.admin.admin_id)
-        schedule = self.hours.resolve(doctor.id)
-        self._record(
-            "prescription_hours_set",
-            f"Set prescription access for {doctor_display_name(doctor)}: {schedule.summary}.",
-            TARGET_DOCTOR, doctor.id,
-        )
         self.db.commit()
         return self.hours.resolve(doctor.id)
 
@@ -262,31 +221,17 @@ class AdminDoctorService(_AdminServiceBase):
         doctor = self._get(doctor_id)
         if not self.hours.clear_custom(doctor.id):
             raise BadRequestError(f"{doctor_display_name(doctor)} already follows the default hours.")
-        self._record(
-            "prescription_hours_default",
-            f"{doctor_display_name(doctor)} now follows the default prescription access hours.",
-            TARGET_DOCTOR, doctor.id,
-        )
         self.db.commit()
         return self.hours.resolve(doctor.id)
 
     def set_default_hours(self, data: ScheduleUpdate) -> ResolvedSchedule:
         self.hours.set_default(data, self.admin.admin_id)
-        schedule = self.hours.resolve_default()
-        self._record("default_hours_set", f"Set the default prescription access hours: {schedule.summary}.",
-                     TARGET_SETTINGS)
         self.db.commit()
         return self.hours.resolve_default()
 
     def clear_default_hours(self) -> ResolvedSchedule:
         if not self.hours.clear_default():
             raise BadRequestError("There are no default hours to remove.")
-        self._record(
-            "default_hours_removed",
-            "Removed the default prescription access hours. Doctors without their own hours "
-            "can no longer open prescriptions.",
-            TARGET_SETTINGS,
-        )
         self.db.commit()
         return self.hours.resolve_default()
 
@@ -330,33 +275,28 @@ class AdminPatientService(_AdminServiceBase):
                 "test_results": _count(self.db, DiagnosticResult, DiagnosticResult.patient_id == patient.id),
             },
             doctors_with_access=doctors,
-            activity=self.audit.page(20, 0, TARGET_PATIENT, patient.id).items,
         )
 
-    def deactivate(self, patient_id: int, note: str | None) -> Patient:
+    def deactivate(self, patient_id: int) -> Patient:
         patient = self._get(patient_id)
         if not patient.is_active:
             raise BadRequestError(f"{patient.full_name} is already deactivated.")
         patient.is_active = False
         SessionRepository(self.db).delete_for_patient(patient.id)
-        self._record(
-            "patient_deactivated",
-            f"Deactivated patient {patient.full_name} ({patient.patient_code})." + (f" Reason: {note}" if note else ""),
-            TARGET_PATIENT, patient.id,
-        )
         return self._commit(patient)
 
-    def reactivate(self, patient_id: int, note: str | None) -> Patient:
+    def reactivate(self, patient_id: int) -> Patient:
         patient = self._get(patient_id)
         if patient.is_active:
             raise BadRequestError(f"{patient.full_name} is already active.")
         patient.is_active = True
-        self._record(
-            "patient_reactivated",
-            f"Reactivated patient {patient.full_name} ({patient.patient_code})." + (f" Note: {note}" if note else ""),
-            TARGET_PATIENT, patient.id,
-        )
         return self._commit(patient)
+
+    def delete(self, patient_id: int) -> str:
+        """Permanently delete a patient and everything in their account. Returns their name."""
+        name = self._get(patient_id).full_name
+        AccountService(self.db).erase_patient(patient_id)
+        return name
 
     def _get(self, patient_id: int) -> Patient:
         return ensure_found(self.patients.get(patient_id), "Patient not found.")
@@ -395,15 +335,12 @@ class AdminAccountService(_AdminServiceBase):
         target = self.db.scalars(stmt).one_or_none()
         if target is None:
             raise BadRequestError("This registration is no longer pending.")
-        decision = "approved" if approved else "rejected"
-        self._record(f"admin_{decision}", f"{decision.capitalize()} admin registration for {target.email}.",
-                     TARGET_ADMIN, target.id)
         return self._commit(target)
 
     def create(self, data: AdminCreate) -> Admin:
         if not self.can_review:
             raise ForbiddenError("Only the first admin can add admin accounts.")
-        return AdminAuthService(self.db).create(data, created_by=self.admin.full_name, created_by_id=self.admin.admin_id)
+        return AdminAuthService(self.db).create(data)
 
     def deactivate(self, admin_id: int) -> Admin:
         target = self._get(admin_id)
@@ -417,8 +354,6 @@ class AdminAccountService(_AdminServiceBase):
             raise BadRequestError("At least one admin must stay active.")
         target.is_active = False
         self.sessions.delete_for_admin(target.id)
-        self._record("admin_deactivated", f"Deactivated admin {target.full_name} <{target.email}>.",
-                     TARGET_ADMIN, target.id)
         return self._commit(target)
 
     def reactivate(self, admin_id: int) -> Admin:
@@ -428,8 +363,6 @@ class AdminAccountService(_AdminServiceBase):
         if target.is_active:
             raise BadRequestError(f"{target.full_name} is already active.")
         target.is_active = True
-        self._record("admin_reactivated", f"Reactivated admin {target.full_name} <{target.email}>.",
-                     TARGET_ADMIN, target.id)
         return self._commit(target)
 
     def _get(self, admin_id: int) -> Admin:
@@ -441,7 +374,7 @@ class AdminAccountService(_AdminServiceBase):
         return admin
 
 
-# --- dashboard and activity -----------------------------------------------------
+# --- dashboard ------------------------------------------------------------------
 
 class AdminOverviewService(_AdminServiceBase):
     def dashboard(self) -> Dashboard:
@@ -478,8 +411,4 @@ class AdminOverviewService(_AdminServiceBase):
             approved_doctors=len(approved),
             pending_doctors=pending,
             pending_admins=admins.count_pending() if self.admin.admin_id == admins.first_id() else 0,
-            recent_activity=self.audit.page(8, 0).items,
         )
-
-    def activity(self, limit: int, offset: int, target_type: str | None) -> Page[AdminAuditEntry]:
-        return self.audit.page(limit, offset, target_type)
